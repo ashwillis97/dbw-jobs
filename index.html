@@ -116,6 +116,37 @@ a.no{border-bottom:2px solid var(--gold)}
 .tot{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:2px solid var(--ink);font-size:13px;text-transform:uppercase;font-weight:700;letter-spacing:.04em;color:var(--mut)}.tot b{font:800 16px var(--head);color:var(--ink);letter-spacing:0;margin-left:4px}
 .tot b.mg.g{color:var(--good)}.tot b.mg.w{color:var(--warn)}.tot b.mg.r{color:var(--bad)}
 </style>
+<style>
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:8px 0}
+.ph a,.ph div{display:block;aspect-ratio:1;background:var(--zone);overflow:hidden;position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph button{position:absolute;top:4px;right:4px;min-height:30px;padding:0 8px;background:rgba(23,33,45,.85);color:#fff;border:0;font-size:12px}
+.upl{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--line);padding:14px;cursor:pointer;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;min-height:56px}
+.upl:hover{border-color:var(--ink)}.upl input{position:absolute;opacity:0;width:1px;height:1px}
+.sig{border:2px solid var(--line);background:#fff;position:relative}
+.sig canvas{display:block;width:100%;height:170px;touch-action:none;cursor:crosshair}
+.sig .ln{position:absolute;left:16px;right:16px;bottom:34px;border-bottom:1px solid #c3c8ce;pointer-events:none}
+.sig .hint{position:absolute;left:16px;bottom:10px;font-size:11px;color:#8a929c;pointer-events:none;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.sig button{position:absolute;top:6px;right:6px;min-height:32px;padding:0 10px;font-size:11px}
+.vrep{margin:6px 0 0;padding:8px 10px;background:var(--zone);border-left:3px solid var(--gold);white-space:pre-wrap;font-size:14px}
+.prog{height:6px;background:var(--zone);margin-top:8px}.prog i{display:block;height:100%;background:var(--gold);width:0}
+.so h3{font-size:14px;margin:20px 0 8px;color:var(--mut)}
+.so .vis2{border-bottom:1px solid var(--line);padding:10px 0}
+.sheet{background:#fff;color:#17212d;max-width:860px;margin:0 auto;border:1px solid var(--line)}
+.sheet .sh{background:#17212d;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 24px;border-bottom:5px solid #b7873d}
+.sheet .sh svg{height:34px;width:124px}.sheet .sh h1{font-size:22px;color:#fff}.sheet .sh .no{color:#b7873d;font-size:15px}
+.sheet .sb{padding:20px 24px}
+.sheet h2{font-size:14px;color:#555e69;margin:22px 0 8px;padding-bottom:6px;border-bottom:2px solid #17212d}
+.sheet table td{color:#17212d;border-color:#d9dce0}.sheet .sub{color:#555e69}
+.sheet .grid2{gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+.sheet td .ph{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+.sheet .sgn{border:1px solid #d9dce0;padding:12px}.sheet .sgn img{display:block;width:100%;max-height:120px;object-fit:contain;background:#fff;border-bottom:1px solid #c3c8ce}
+.sheet .ph a,.sheet .ph div{background:#f1f2f3}
+.sheet .ft{padding:12px 24px;background:#f1f2f3;font-size:12px;color:#555e69}
+.sheet .vrep{background:#f1f2f3}
+.sheetbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+@media print{header,nav,#note,.noprint,.sheetbar,.back{display:none!important}body{background:#fff;padding:0!important}main{padding:0;max-width:none}.sheet{border:0;max-width:none}.sheet .ph{grid-template-columns:repeat(4,1fr)}.ph a,.ph div,.sgn,tr{break-inside:avoid}.sheet .sh,.sheet .ft{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}}
+</style>
 <div id="modal"></div>
 
 <style>
@@ -174,7 +205,7 @@ const sum=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0);
 
 const SB_URL='https://ddgvtrpaokslykneceat.supabase.co', SB_KEY='sb_publishable_TYJRr2cpGLHpjvrfatGmzw_hOq0SKEU';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const COLS=['customers','engineers','quotes','jobs','visits','timesheets','costs','invoices','config','profiles'];
+const COLS=['customers','engineers','quotes','jobs','visits','timesheets','costs','invoices','config','profiles','signoffs'];
 const S={};COLS.forEach(c=>S[c]={});
 const L=c=>Object.values(S[c]);
 const cfg=()=>Object.assign({markup:25,vat:20,terms:30,company:'DBW Contracting Ltd'},S.config.main||{});
@@ -188,12 +219,14 @@ const FIELDS={
  engineers:['name','role','rate','charge','active','sample'],
  jobs:['no','title','customerId','site','status','order','due','sale','estMat','estLab','desc','team','quoteId','created','sample'],
  quotes:['no','title','customerId','site','date','status','markup','price','lines','notes','jobId','sample'],
- visits:['jobId','engineerId','date','start','end','notes','sample'],
+ visits:['jobId','engineerId','date','start','end','notes','report','reportAt','sample'],
  timesheets:['jobId','engineerId','date','hours','rate','notes','sample'],
  costs:['jobId','kind','date','supplier','ref','amount','desc','sample'],
  invoices:['no','jobId','date','status','net','vat','terms','desc','paidDate','sample'],
  config:['company','markup','vat','terms'],
- profiles:['email','name','role','engineerId']};
+ profiles:['email','name','role','engineerId'],
+ signoffs:['jobId','summary','customerName','customerUnavailable','unavailableReason','engineerName','signedAt','sentAt']};
+const SO_COLS='id,job_id,summary,customer_name,customer_unavailable,unavailable_reason,engineer_name,signed_at,sent_at';
 const SPECIAL={desc:'description',order:'order_no',start:'start_time',end:'end_time'};
 const ROLEMAP={engineers:{role:'trade'}};
 const toCol=(c,k)=>(ROLEMAP[c]&&ROLEMAP[c][k])||SPECIAL[k]||k.replace(/[A-Z]/g,m=>'_'+m.toLowerCase());
@@ -202,7 +235,7 @@ function toDb(c,o){const r={};for(const k of FIELDS[c]){if(!(k in o))continue;le
 function toApp(c,row){const r={id:c==='profiles'?row.user_id:row.id};for(const k of FIELDS[c]){const col=toCol(c,k);if(col in row)r[k]=row[col]}
   for(const k of ['date','due','created','paidDate'])if(r[k]==null&&k in r)r[k]='';
   for(const k of ['sale','estMat','estLab','rate','charge','markup','price','hours','amount','net','vat','terms'])if(k in r)r[k]=+r[k]||0;
-  for(const k of ['start','end','site','notes','desc','contact','phone','email','address','supplier','ref','order','title'])if(k in r&&r[k]==null)r[k]='';
+  for(const k of ['report','summary','start','end','site','notes','desc','contact','phone','email','address','supplier','ref','order','title'])if(k in r&&r[k]==null)r[k]='';
   if('engineerId' in r&&r.engineerId==null)r.engineerId='';
   return r}
 function friendly(e){
@@ -315,7 +348,8 @@ function render(){drawNav();drawMe();
 }
 function renderBody(){const b=$('#body');if(!b)return;
   if(!prof){b.innerHTML='';return}
-  if(detail){const f=office?{job:vJob,quote:vQuote}[detail.t]:vJobEng;b.innerHTML=f(detail.id);return}
+  if(detail){if(detail.t==='sheet'){if(b.dataset.sheet!==detail.id){b.dataset.sheet=detail.id;vSheet(detail.id,b)}return}
+    const f=office?{job:vJob,quote:vQuote}[detail.t]:vJobEng;b.innerHTML=f(detail.id);const g=$('#jph');if(g)fillPhotos(g,g.dataset.job,null,true);return}
   if(!office){b.innerHTML={dashboard:vDashEng,jobs:vJobsEng,schedule:vSched,timesheets:vTime}[view]();return}
   b.innerHTML={dashboard:vDash,jobs:vJobs,quotes:vQuotes,schedule:vSched,timesheets:vTime,invoices:vInv,customers:vCust,settings:vSet}[view]();
 }
@@ -331,6 +365,7 @@ function vDash(){
   const wip=sum(open.map(j=>fin(j)),f=>f.sale);
   const qs=L('quotes').filter(x=>x.status==='Sent');
   const tdv=L('visits').filter(v=>v.date===today()).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+  const toSend=L('signoffs').filter(s=>!s.sentAt&&S.jobs[s.jobId]).sort((a,b)=>String(b.signedAt).localeCompare(String(a.signedAt)));
   const low=F.filter(([j,f])=>f.sale&&f.cost&&f.margin<.15).slice(0,6);
   if(!jobs.length&&!L('customers').length) return `<div class="card" style="padding:28px"><h2 style="font-size:24px">Set up DBW Jobs</h2><p>Add your engineers and their hourly cost, then your first customer. Or load sample data to try it out.</p><div class="acts" style="justify-content:flex-start"><button class="p" data-a="go" data-id="settings">Add engineers</button><button data-a="newCust">Add customer</button><button data-a="seed">Load sample data</button></div></div>`;
   return `<div class="kpis">
@@ -343,6 +378,7 @@ function vDash(){
    <div class="card"><h2>Today’s visits</h2>${tdv.length?`<table><tbody>${tdv.map(v=>{const j=S.jobs[v.jobId];return `<tr class="go" data-a="job" data-id="${esc(v.jobId)}"><td class="no">${esc(v.start||'')}</td><td><b>${esc(eng(v.engineerId).name)}</b><div class="sub">${esc(jobLabel(j))}</div></td></tr>`}).join('')}</tbody></table>`:'<p class="sub">Nothing booked for today.</p>'}</div>
    <div class="card"><h2>Low margin jobs</h2>${low.length?`<table><tbody>${low.map(([j,f])=>`<tr class="go" data-a="job" data-id="${esc(j.id)}"><td><span class="no">${esc(j.no)}</span><div class="sub">${esc(cust(j.customerId).name)}</div></td><td class="n">${gbp0(f.profit)}<div class="mg ${mgClass(f.margin)}">${pct(f.margin)}</div></td></tr>`).join('')}</tbody></table>`:'<p class="sub">All jobs are above 15% margin.</p>'}</div>
   </div>
+  ${toSend.length?`<div class="card" style="margin-top:16px"><h2>Job sheets to send</h2><table><tbody>${toSend.map(s=>{const j=S.jobs[s.jobId];return `<tr class="go" data-a="sheet" data-id="${esc(s.jobId)}"><td><span class="no">${esc(j?.no||'')}</span><div class="sub">${esc(j?.title||'')}</div></td><td>${esc(j?cust(j.customerId).name:'')}<div class="sub">Signed ${fdt(s.signedAt)}${s.customerUnavailable?' · customer not available':''}</div></td></tr>`}).join('')}</tbody></table></div>`:''}
   <div class="card" style="margin-top:16px"><h2>Open jobs</h2>${jobTable(open.sort(byNo).slice(0,10))}</div>`;
 }
 const byNo=(a,b)=>String(b.no).localeCompare(String(a.no));
@@ -381,7 +417,8 @@ function vJob(id){
      <tr><td>Profit</td><td class="n">${gbp(f.estProfit)}</td><td class="n">${gbp(f.profit)}</td></tr>
      <tr><td>Margin</td><td class="n mg ${mgClass(f.estMargin)}">${pct(f.estMargin)}</td><td class="n mg ${mgClass(f.margin)}">${pct(f.margin)}</td></tr></tbody></table>
      ${f.est&&f.cost>f.est?`<p class="over">Over estimate by ${gbp(f.cost-f.est)}</p>`:''}</div></div>`,
-   visits:sec('Visits','newVisit',L('visits').filter(v=>v.jobId===id).sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start)),['Date','Engineer','Time','Notes'],v=>[fd(v.date),esc(eng(v.engineerId).name),esc((v.start||'')+(v.end?'–'+v.end:'')),esc(v.notes)],'visits'),
+   visits:sec('Visits','newVisit',L('visits').filter(v=>v.jobId===id).sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start)),['Date','Engineer','Time','Notes'],v=>[fd(v.date),esc(eng(v.engineerId).name),esc((v.start||'')+(v.end?'–'+v.end:'')),esc(v.notes)+(v.report?`<div class="vrep">${esc(v.report)}</div>`:'')],'visits'),
+   signoff:soTab(id),
    time:labBy(f)+sec('Labour','newTime',f.ts.sort((a,b)=>b.date.localeCompare(a.date)),['Date','Engineer','Hours','Cost','Notes'],t=>[fd(t.date),esc(eng(t.engineerId).name),`<span class="n">${(+t.hours).toFixed(2)}</span>`,gbp(t.hours*t.rate),esc(t.notes)],'timesheets',`${f.hours.toFixed(2)} hrs · ${gbp(f.labour)}`),
    costs:sec('Materials & costs','newCost',f.cs.sort((a,b)=>b.date.localeCompare(a.date)),['Date','Type','Supplier','Description','Amount'],x=>[fd(x.date),esc(x.kind),esc(x.supplier),esc(x.desc)+(x.ref?`<div class="sub">Ref ${esc(x.ref)}</div>`:''),gbp(x.amount)],'costs',gbp(f.materials+f.sub+f.other)),
    invoices:sec('Invoices','newInv',f.inv.sort(byNo),['Invoice','Date','Status','Net','Gross'],i=>[`<span class="no">${esc(i.no)}</span>`,fd(i.date),pill(invSt(i)),gbp(i.net),gbp(i.net*(1+i.vat/100))],'invoices',`${gbp(f.invoiced)} of ${gbp(f.sale)} invoiced`)
@@ -393,7 +430,7 @@ function vJob(id){
   <div class="cost"><div><span>Sale price</span><b>${gbp(f.sale)}</b><em>${gbp(f.invoiced)} invoiced</em></div><div><span>Materials</span><b>${gbp(f.materials+f.sub+f.other)}</b><em>${f.cs.length} item${f.cs.length===1?'':'s'}</em></div><div><span>Labour</span><b>${gbp(f.labour)}</b><em>${f.hours.toFixed(1)} hrs</em></div><div><span>Profit</span><b>${gbp(f.profit)}</b><em>&nbsp;</em></div><div><span>Margin</span><b class="mg ${mgClass(f.margin)}">${f.sale?pct(f.margin):'–'}</b><em>target 25% +</em></div></div>
   <div class="bar" aria-hidden="true">${seg(f.labour,cols.lab)}${seg(f.materials,cols.mat)}${seg(f.sub,cols.sub)}${seg(f.other,cols.oth)}${f.profit>0?seg(f.profit,cols.pro):''}</div>
   <div class="leg"><span><i style="background:${cols.lab}"></i>Labour</span><span><i style="background:${cols.mat}"></i>Materials</span><span><i style="background:${cols.sub}"></i>Subcontractors</span><span><i style="background:${cols.oth}"></i>Other</span><span><i style="background:#b7873d"></i>Profit</span></div>
-  <div class="tabs">${[['overview','Overview'],['visits','Visits'],['time','Labour'],['costs','Materials'],['invoices','Invoices']].map(([k,t])=>`<button class="${k===jobTab?'on':''}" data-a="jtab" data-id="${k}">${t}</button>`).join('')}</div>
+  <div class="tabs">${[['overview','Overview'],['visits','Visits'],['time','Labour'],['costs','Materials'],['invoices','Invoices'],['signoff','Sign-off']].map(([k,t])=>`<button class="${k===jobTab?'on':''}" data-a="jtab" data-id="${k}">${t}</button>`).join('')}</div>
   <div class="card">${T[jobTab]}</div>`;
 }
 function labBy(f){
@@ -429,10 +466,11 @@ function vJobEng(id){
   const c=custOf(j),vs=L('visits').filter(v=>v.jobId===id).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
   const ts=L('timesheets').filter(t=>t.jobId===id&&t.engineerId===me).sort((a,b)=>b.date.localeCompare(a.date));
   const tel=String(c.phone||'').replace(/[^\d+]/g,'');
-  const stb=s=>j.status===s?'':`<button data-a="engStatus" data-id="${esc(id)}|${s}">${s==='In progress'?'Start job':s==='Complete'?'Mark complete':'On hold'}</button>`;
+  const stb=s=>j.status===s?'':`<button data-a="engStatus" data-id="${esc(id)}|${s}">${s==='In progress'?'Start job':'On hold'}</button>`;
+  const so=lastSO(id);
   return `<button class="back" data-a="back">‹ My jobs</button>
   <div class="jh"><div><span class="no" style="font-size:14px;color:var(--gold)">${esc(j.no)}</span> ${pill(j.status)}<h1>${esc(j.title||'Job')}</h1><div class="sub">${esc(c.name)}${j.site?' · '+esc(j.site):''}</div></div>
-   <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${['Complete','Invoiced','Closed'].includes(j.status)?'':stb('In progress')+stb('On hold')+stb('Complete')}<button class="p" data-a="newTime" data-id="${esc(id)}">Log time</button></div></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${so?`<button data-a="sheet" data-id="${esc(id)}">View job sheet</button>`:''}${['Complete','Invoiced','Closed'].includes(j.status)?'':stb('In progress')+stb('On hold')+`<button data-a="signoff" data-id="${esc(id)}">Complete &amp; sign off</button>`}<button class="p" data-a="newTime" data-id="${esc(id)}">Log time</button></div></div>
   <div class="grid2"><div class="card"><h2>Site & contact</h2><table><tbody>
    <tr><td class="sub">Customer</td><td>${esc(c.name)}</td></tr>
    ${c.contact?`<tr><td class="sub">Contact</td><td>${esc(c.contact)}</td></tr>`:''}
@@ -442,7 +480,8 @@ function vJobEng(id){
    ${j.due?`<tr><td class="sub">Target date</td><td>${fd(j.due)}</td></tr>`:''}
    <tr><td class="sub">Team</td><td>${teamOf(j).map(e=>esc(eng(e).name)).join(', ')}</td></tr></tbody></table></div>
    <div class="card"><h2>Scope of work</h2><p style="white-space:pre-wrap;margin:0">${esc(j.desc||'No description yet.')}</p></div></div>
-  <div class="card" style="margin-top:20px"><h2>Visits</h2>${vs.length?`<table><tbody>${vs.map(v=>`<tr><td>${fd(v.date)}<div class="sub">${esc(v.start||'')}${v.end?'–'+esc(v.end):''}</div></td><td>${esc(eng(v.engineerId).name)}${v.engineerId===me?' <span class="sub">(you)</span>':''}${v.notes?`<div class="sub">${esc(v.notes)}</div>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">No visits booked.</p>'}</div>
+  <div class="card" style="margin-top:20px"><h2>Visits</h2>${vs.length?`<table><tbody>${vs.map(v=>`<tr><td>${fd(v.date)}<div class="sub">${esc(v.start||'')}${v.end?'–'+esc(v.end):''}</div></td><td>${esc(eng(v.engineerId).name)}${v.engineerId===me?' <span class="sub">(you)</span>':''}${v.notes?`<div class="sub">${esc(v.notes)}</div>`:''}${v.report?`<div class="vrep">${esc(v.report)}</div>`:''}</td><td class="n">${v.engineerId===me?`<button data-a="vreport" data-id="${esc(v.id)}">${v.report?'Edit notes':'Notes &amp; photos'}</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">No visits booked for you on this job.</p>'}</div>
+  <div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">Photos</h2><button data-a="jphotos" data-id="${esc(id)}">Add photos</button></div><div id="jph" data-job="${esc(id)}"><p class="sub">Loading photos…</p></div></div>
   <div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">My time on this job <span class="sub" style="font:400 13px Archivo,system-ui,sans-serif;text-transform:none">${sum(ts,t=>t.hours).toFixed(2)} hrs</span></h2></div>${ts.length?`<table><tbody>${ts.map(t=>`<tr><td>${fd(t.date)}<div class="sub">${esc(t.notes)}</div></td><td class="n">${(+t.hours).toFixed(2)} hrs</td><td class="n"><button data-a="edit-timesheets" data-id="${esc(t.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`:'<p class="sub">No time logged yet.</p>'}</div>`;
 }
 
@@ -628,6 +667,176 @@ function viewInv(id){
 }
 function cfgForm(){const c=cfg();form('Company & defaults',[{k:'company',l:'Company name',req:1,full:1},{k:'markup',l:'Default markup %',t:'number'},{k:'vat',l:'VAT %',t:'number'},{k:'terms',l:'Payment terms (days)',t:'number'}],c,v=>save('config','main',Object.assign({},c,v)))}
 
+/* ---------- photos, visit notes, sign-off, job sheet ---------- */
+const fdt=s=>{if(!s)return '';const d=new Date(s);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+const lastSO=jid=>L('signoffs').filter(s=>s.jobId===jid).sort((a,b)=>String(b.signedAt).localeCompare(String(a.signedAt)))[0];
+const PC={};
+function photosFor(jid,force){if(force||!PC[jid]||Date.now()-PC[jid].t>40*60000)PC[jid]={t:Date.now(),p:loadPhotos(jid).catch(e=>{delete PC[jid];throw e})};return PC[jid].p}
+async function loadPhotos(jid){
+  const r=await sb.from('job_photos').select('*').eq('job_id',jid).order('created_at');
+  if(r.error)throw new Error(friendly(r.error));
+  if(!r.data.length)return [];
+  const u=await sb.storage.from('job-photos').createSignedUrls(r.data.map(p=>p.path),3600);
+  const m={};(u.data||[]).forEach(x=>{if(x.signedUrl)m[x.path]=x.signedUrl});
+  return r.data.map(p=>({id:p.id,visitId:p.visit_id,path:p.path,url:m[p.path],mine:p.uploaded_by===user?.id,caption:p.caption||''}));
+}
+function photoGrid(ps,canDel){
+  if(!ps.length)return '<p class="sub">No photos yet.</p>';
+  return `<div class="ph">${ps.map(p=>p.url&&/^https:\/\//.test(p.url)?`<div><a href="${esc(p.url)}" target="_blank" rel="noopener"><img src="${esc(p.url)}" alt="${esc(p.caption||'Job photo')}" loading="lazy"></a>${canDel&&(p.mine||office)?`<button type="button" data-a="delPhoto" data-id="${esc(p.id)}" aria-label="Delete photo">Delete</button>`:''}</div>`:'').join('')}</div>`;
+}
+async function fillPhotos(el,jid,visitId,canDel){
+  try{let ps=await photosFor(jid);if(visitId)ps=ps.filter(p=>p.visitId===visitId);if(el.isConnected)el.innerHTML=photoGrid(ps,canDel!==false)}
+  catch(e){if(el.isConnected)el.innerHTML=`<p class="err">${esc(e.message)}</p>`}
+}
+async function shrink(file){
+  const bmp=await createImageBitmap(file,{imageOrientation:'from-image'}).catch(()=>createImageBitmap(file));
+  const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',.8));
+}
+async function uploadPhotos(jid,visitId,files,prog){
+  const list=[...files].filter(f=>/^image\//.test(f.type));let n=0;
+  for(const f of list){
+    const blob=await shrink(f);
+    const path=`${jid}/${visitId||'job'}/${crypto.randomUUID()}.jpg`;
+    const up=await sb.storage.from('job-photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+    if(up.error)throw new Error('Photo upload failed: '+friendly(up.error));
+    const ins=await sb.from('job_photos').insert({job_id:jid,visit_id:visitId||null,path,engineer_id:me||null});
+    if(ins.error){await sb.storage.from('job-photos').remove([path]);throw new Error(friendly(ins.error))}
+    n++;prog&&prog(n/list.length);
+  }
+  delete PC[jid];
+  return n;
+}
+const uplHTML=id=>`<label class="upl" for="${id}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>Take or add photos<input id="${id}" type="file" accept="image/*" multiple></label><div id="${id}-n" class="sub"></div>`;
+function watchPick(id){const i=$('#'+id);i.addEventListener('change',()=>{const n=i.files.length;$('#'+id+'-n').textContent=n?`${n} photo${n===1?'':'s'} ready to upload`:''})}
+
+function visitReport(vid){
+  const v=S.visits[vid];if(!v)return;const j=S.jobs[v.jobId];
+  openModal(`<h2>Visit notes &amp; photos</h2><p class="sub" style="margin:-8px 0 14px">${esc(j?.no||'')} ${esc(j?.title||'')} · ${fd(v.date)}</p>
+  <form id="vrf"><div class="fg"><label class="full">What was done on this visit<textarea id="vr_t" placeholder="Work carried out, materials used, anything the office or customer should know">${esc(v.report)}</textarea></label></div>
+  <h3 style="font-size:13px;margin:16px 0 8px;color:var(--mut)">Photos from this visit</h3><div id="vr_ph"><p class="sub">Loading…</p></div>${uplHTML('vr_f')}
+  <div class="prog" hidden id="vr_p"><i></i></div><div class="err" id="ferr"></div>
+  <div class="acts"><button type="button" data-a="close">Cancel</button><button class="p" type="submit">Save</button></div></form>`);
+  fillPhotos($('#vr_ph'),v.jobId,vid,true);watchPick('vr_f');
+  $('#vrf').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;
+    try{
+      const r=await sb.rpc('engineer_visit_report',{p_visit:vid,p_report:$('#vr_t').value});
+      if(r.error)throw new Error(friendly(r.error));
+      S.visits[vid]=Object.assign({},v,{report:$('#vr_t').value.trim()});
+      const fs=$('#vr_f').files;if(fs.length){$('#vr_p').hidden=false;await uploadPhotos(v.jobId,vid,fs,x=>$('#vr_p i').style.width=(x*100)+'%')}
+      closeModal();refresh();
+    }catch(x){$('#ferr').textContent=x.message;b.disabled=false}});
+}
+function jobPhotos(jid){
+  openModal(`<h2>Add photos</h2><form id="jpf">${uplHTML('jp_f')}<div class="prog" hidden id="jp_p"><i></i></div><div class="err" id="ferr"></div>
+  <div class="acts"><button type="button" data-a="close">Cancel</button><button class="p" type="submit">Upload</button></div></form>`);
+  watchPick('jp_f');
+  $('#jpf').addEventListener('submit',async e=>{e.preventDefault();const fs=$('#jp_f').files;if(!fs.length){$('#ferr').textContent='Choose at least one photo.';return}
+    const b=e.submitter;b.disabled=true;$('#jp_p').hidden=false;
+    try{await uploadPhotos(jid,null,fs,x=>$('#jp_p i').style.width=(x*100)+'%');closeModal();refresh()}catch(x){$('#ferr').textContent=x.message;b.disabled=false}});
+}
+async function delPhoto(pid){
+  const r=await sb.from('job_photos').select('path').eq('id',pid).maybeSingle();
+  if(r.data){const d=await sb.from('job_photos').delete().eq('id',pid);if(d.error)throw new Error(friendly(d.error));await sb.storage.from('job-photos').remove([r.data.path]);for(const k in PC)delete PC[k]}
+}
+
+/* signature pad */
+function sigPad(wrap){
+  const c=wrap.querySelector('canvas'),x=c.getContext('2d');let drawing=false,dirty=false,last=null;
+  const size=()=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;const keep=dirty?c.toDataURL():null;c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#17212d';
+    if(keep){const im=new Image();im.onload=()=>x.drawImage(im,0,0,r.width,r.height);im.src=keep}};
+  size();
+  const pt=e=>{const r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+  c.addEventListener('pointerdown',e=>{drawing=true;dirty=true;last=pt(e);c.setPointerCapture(e.pointerId);x.beginPath();x.arc(last[0],last[1],1.1,0,7);x.fillStyle='#17212d';x.fill();e.preventDefault()});
+  c.addEventListener('pointermove',e=>{if(!drawing)return;const p=pt(e);x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();last=p;e.preventDefault()});
+  const end=()=>{drawing=false};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  wrap.querySelector('button').addEventListener('click',()=>{x.clearRect(0,0,c.width,c.height);dirty=false});
+  return {empty:()=>!dirty,data:()=>{const o=document.createElement('canvas');const s=Math.min(1,600/c.width);o.width=Math.round(c.width*s);o.height=Math.round(c.height*s);const ox=o.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,o.width,o.height);ox.drawImage(c,0,0,o.width,o.height);return o.toDataURL('image/png')}};
+}
+const sigHTML=(id,label)=>`<div class="sig" id="${id}"><canvas aria-label="${esc(label)} signature box"></canvas><div class="ln"></div><div class="hint">${esc(label)} sign here</div><button type="button">Clear</button></div>`;
+
+async function signoff(jid){
+  const j=S.jobs[jid];if(!j)return;const c=custOf(j);
+  openModal(`<h2>Complete &amp; sign off</h2><p class="sub">Loading job summary…</p>`,true);
+  let vs=[],ps=[];
+  try{const r=await sb.rpc('job_sheet_visits',{p_job:jid});if(r.error)throw r.error;vs=r.data;ps=await photosFor(jid)}catch(e){$('#modal .dlg').innerHTML=`<h2>Complete &amp; sign off</h2><p class="err">${esc(friendly(e))}</p><div class="acts"><button data-a="close">Close</button></div>`;return}
+  const missing=vs.filter(v=>v.engineer_id===me&&!v.report);
+  $('#modal .dlg').innerHTML=`<div class="so"><h2>Complete &amp; sign off</h2><p class="sub" style="margin-top:-8px">${esc(j.no)} · ${esc(j.title)} · ${esc(c.name)}</p>
+  ${missing.length?`<p class="pill w" style="margin-top:6px">${missing.length} of your visits have no notes yet</p>`:''}
+  <h3>Visits</h3>${vs.length?vs.map(v=>`<div class="vis2"><b>${fd(v.date)}</b> <span class="sub">${esc(v.start_time||'')}${v.end_time?'–'+esc(v.end_time):''} · ${esc(v.engineer_name||'Unassigned')}</span>${v.report?`<div class="vrep">${esc(v.report)}</div>`:'<div class="sub">No notes</div>'}${photoGrid(ps.filter(p=>p.visitId===v.id),false).replace('<p class="sub">No photos yet.</p>','')}</div>`).join(''):'<p class="sub">No visits recorded.</p>'}
+  ${ps.some(p=>!p.visitId)?`<h3>Other photos</h3>${photoGrid(ps.filter(p=>!p.visitId),false)}`:''}
+  <form id="sof"><div class="fg" style="margin-top:16px"><label class="full">Completion notes for the customer<textarea id="so_s" placeholder="Summary of the work completed">${esc(vs.map(v=>v.report).filter(Boolean).join('\n\n'))}</textarea></label></div>
+  <h3>Customer sign-off</h3>
+  <div class="fg"><label class="full">Customer name<input id="so_cn" autocomplete="off" value="${esc(c.contact||'')}"></label></div>
+  <div id="so_cw" style="margin-top:10px">${sigHTML('so_c','Customer')}</div>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px;cursor:pointer"><input type="checkbox" id="so_na" style="width:20px;height:20px;accent-color:#17212d"> Customer not available to sign</label>
+  <div class="fg" id="so_rw" style="margin-top:10px;display:none"><label class="full">Reason<input id="so_r" placeholder="e.g. Tenant out, key left with neighbour"></label></div>
+  <h3>Engineer sign-off · ${esc(eng(me).name)}</h3>${sigHTML('so_e','Engineer')}
+  <p class="sub" style="margin-top:12px">Submitting marks the job complete and creates the job sheet for the office to send to the customer.</p>
+  <div class="err" id="ferr"></div>
+  <div class="acts"><button type="button" data-a="close">Cancel</button><button class="p" type="submit">Submit sign-off</button></div></form></div>`;
+  const cp=sigPad($('#so_c')),ep=sigPad($('#so_e'));
+  $('#so_na').addEventListener('change',e=>{$('#so_rw').style.display=e.target.checked?'':'none';$('#so_cw').style.display=e.target.checked?'none':''});
+  $('#sof').addEventListener('submit',async e=>{e.preventDefault();const na=$('#so_na').checked,err=$('#ferr');
+    if(!na&&!$('#so_cn').value.trim()){err.textContent='Enter the customer’s name.';return}
+    if(!na&&cp.empty()){err.textContent='The customer needs to sign.';return}
+    if(na&&!$('#so_r').value.trim()){err.textContent='Say why the customer couldn’t sign.';return}
+    if(ep.empty()){err.textContent='You need to sign as the engineer.';return}
+    const b=e.submitter;b.disabled=true;b.textContent='Submitting…';
+    const r=await sb.rpc('engineer_complete_job',{p_job:jid,p_summary:$('#so_s').value,p_customer_name:$('#so_cn').value,p_customer_signature:na?null:cp.data(),p_customer_unavailable:na,p_unavailable_reason:na?$('#so_r').value:null,p_engineer_signature:ep.data()});
+    if(r.error){err.textContent=friendly(r.error);b.disabled=false;b.textContent='Submit sign-off';return}
+    S.jobs[jid].status='Complete';
+    const so=await sb.from('signoffs').select(SO_COLS).eq('id',r.data).maybeSingle();if(so.data){const a=toApp('signoffs',so.data);S.signoffs[a.id]=a}
+    closeModal();detail={t:'sheet',id:jid};render();
+  });
+}
+
+function soTab(jid){
+  const so=lastSO(jid);
+  return `<div class="sec"><h2 style="margin:0">Sign-off &amp; job sheet</h2><button class="p" data-a="sheet" data-id="${esc(jid)}">Open job sheet</button></div>
+  ${so?`<table><tbody><tr><td class="sub">Signed</td><td>${fdt(so.signedAt)} by ${esc(so.engineerName||'engineer')}</td></tr><tr><td class="sub">Customer</td><td>${so.customerUnavailable?`Not available: ${esc(so.unavailableReason)}`:esc(so.customerName)}</td></tr><tr><td class="sub">Sent to customer</td><td>${so.sentAt?fdt(so.sentAt):'<span class="pill w">Not sent yet</span>'}</td></tr></tbody></table>`:'<p class="sub">Not signed off yet. The engineer does this on site with “Complete &amp; sign off”.</p>'}
+  <h2 style="margin:20px 0 10px">Photos</h2><div id="jph" data-job="${esc(jid)}"><p class="sub">Loading photos…</p></div>`;
+}
+
+async function vSheet(jid,b){
+  const j=S.jobs[jid];
+  b.innerHTML=`<button class="back" data-a="job" data-id="${esc(jid)}">‹ Back to job</button><p class="sub">Loading job sheet…</p>`;
+  if(!j){b.innerHTML+='<p class="err">Job not found.</p>';return}
+  const c=custOf(j),email=office?cust(j.customerId).email:'';
+  let vs=[],ps=[],so=null;
+  try{
+    const [vr,sr]=await Promise.all([sb.rpc('job_sheet_visits',{p_job:jid}),sb.from('signoffs').select('*').eq('job_id',jid).order('signed_at',{ascending:false}).limit(1)]);
+    if(vr.error)throw vr.error;if(sr.error)throw sr.error;vs=vr.data;so=sr.data[0]||null;ps=await photosFor(jid);
+  }catch(e){b.innerHTML=`<button class="back" data-a="job" data-id="${esc(jid)}">‹ Back to job</button><p class="err">${esc(friendly(e))}</p>`;return}
+  if(detail?.t!=='sheet'||detail.id!==jid)return;
+  const img=s=>s&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s)?`<img src="${s}" alt="Signature">`:'<div class="sub" style="height:80px;display:flex;align-items:center">No signature</div>';
+  const logo=document.querySelector('.logo svg').outerHTML;
+  const subj=`Job sheet ${j.no} – ${j.title} – complete`;
+  const body=`Hello${c.contact?' '+c.contact:''},\n\nPlease find attached the completed job sheet for ${j.no} – ${j.title}${j.site?' at '+j.site:''}.\n\nThank you,\n${cfg().company}`;
+  const mail=email?`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`:'';
+  b.innerHTML=`<button class="back" data-a="job" data-id="${esc(jid)}">‹ Back to job</button>
+  <div class="sheetbar noprint" style="margin-top:12px"><button class="p" data-a="print">Save as PDF / Print</button>
+   ${office&&so?`${mail?`<a class="no" style="padding:10px 4px" href="${esc(mail)}">Email ${esc(email)}</a>`:'<span class="sub">Add an email to this customer to email it.</span>'}<button data-a="markSent" data-id="${esc(so.id)}">${so.sent_at?'Sent '+fdt(so.sent_at):'Mark as sent'}</button>`:''}
+   ${!so?'<span class="pill w">Not signed off yet</span>':''}</div>
+  ${office&&so?'<p class="sub noprint" style="margin:-6px 0 14px">To email it: Save as PDF, then use the email link and attach the PDF.</p>':''}
+  <article class="sheet">
+   <div class="sh">${logo}<div style="text-align:right"><h1>Job sheet</h1><div class="no">${esc(j.no)}</div></div></div>
+   <div class="sb">
+    <div class="grid2"><div><h2 style="margin-top:0">Customer</h2><b>${esc(c.name)}</b>${c.contact?`<div>${esc(c.contact)}</div>`:''}<div class="sub">${esc(office?cust(j.customerId).address||'':c.address||'')}</div></div>
+     <div><h2 style="margin-top:0">Job</h2><b>${esc(j.title)}</b><div>${esc(j.site||'')}</div>${j.order?`<div class="sub">Order no. ${esc(j.order)}</div>`:''}${so?`<div class="sub">Completed ${fdt(so.signed_at)}</div>`:''}</div></div>
+    ${j.desc?`<h2>Scope of work</h2><p style="white-space:pre-wrap;margin:0">${esc(j.desc)}</p>`:''}
+    <h2>Visits</h2>${vs.length?`<table><tbody>${vs.map(v=>`<tr><td style="width:30%">${fd(v.date)}<div class="sub">${esc(v.start_time||'')}${v.end_time?'–'+esc(v.end_time):''}</div><div class="sub">${esc(v.engineer_name||'')}</div></td><td>${v.report?`<div style="white-space:pre-wrap">${esc(v.report)}</div>`:'<span class="sub">No notes recorded</span>'}${photoGrid(ps.filter(p=>p.visitId===v.id),false).replace('<p class="sub">No photos yet.</p>','')}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">No visits recorded.</p>'}
+    ${ps.some(p=>!p.visitId)?`<h2>Photos</h2>${photoGrid(ps.filter(p=>!p.visitId),false)}`:''}
+    ${so?.summary?`<h2>Completion notes</h2><p style="white-space:pre-wrap;margin:0">${esc(so.summary)}</p>`:''}
+    <h2>Sign-off</h2>${so?`<div class="grid2"><div class="sgn"><div class="sub">Customer</div>${so.customer_unavailable?`<p><b>Not available to sign</b><br><span class="sub">${esc(so.unavailable_reason||'')}</span></p>`:img(so.customer_signature)+`<b>${esc(so.customer_name||'')}</b>`}<div class="sub">${fdt(so.signed_at)}</div></div>
+     <div class="sgn"><div class="sub">Engineer</div>${img(so.engineer_signature)}<b>${esc(so.engineer_name||'')}</b><div class="sub">${fdt(so.signed_at)}</div></div></div>`:'<p class="sub">Awaiting sign-off on site.</p>'}
+   </div>
+   <div class="ft">${esc(cfg().company)}</div>
+  </article>`;
+}
+
 /* ---------- logins ---------- */
 async function callUsers(body){
   const {data,error}=await sb.functions.invoke('manage-user',{body});
@@ -723,11 +932,16 @@ document.addEventListener('click',async e=>{
   const map={
    close:closeModal, go:()=>{closeModal();location.hash=id},
    back:()=>{detail=null;render()},
-   job:()=>{closeModal();detail={t:'job',id};jobTab='overview';render()},
+   job:()=>{closeModal();const fromSheet=detail?.t==='sheet';detail={t:'job',id};if(!fromSheet)jobTab='overview';render()},
    quote:()=>{detail={t:'quote',id};render()},
    jtab:()=>{jobTab=id;renderBody()},
    newJob:()=>jobForm(), editJob:()=>jobForm(id), newQuote:()=>quoteForm(), editQuote:()=>quoteForm(id), accept:()=>accept(id),
    newCust:()=>custForm(), newEng:()=>engForm(), editCfg:cfgForm,
+   vreport:()=>visitReport(id), jphotos:()=>jobPhotos(id), signoff:()=>signoff(id),
+   sheet:()=>{closeModal();detail={t:'sheet',id};render()},
+   print:()=>window.print(),
+   delPhoto:async()=>{el.disabled=true;try{await delPhoto(id)}catch(x){note(x.message);el.disabled=false;return}el.closest('.ph>div')?.remove()},
+   markSent:async()=>{el.disabled=true;const r=await sb.from('signoffs').update({sent_at:new Date().toISOString()}).eq('id',id).select(SO_COLS).single();if(r.error){note(friendly(r.error));el.disabled=false;return}const a=toApp('signoffs',r.data);S.signoffs[a.id]=a;el.textContent='Sent '+fdt(a.sentAt)},
    account:accountMenu, signout:async()=>{closeModal();await sb.auth.signOut()},
    newLogin:loginForm, pwLogin:()=>pwForm(id), rmLogin:()=>rmForm(id),
    engStatus:async()=>{const[jid,st]=id.split('|');el.disabled=true;const r=await sb.rpc('engineer_set_status',{p_job:jid,p_status:st});if(r.error){note(friendly(r.error));el.disabled=false;return}S.jobs[jid].status=st;refresh()},
@@ -749,8 +963,8 @@ document.addEventListener('change',async e=>{
 let chan=null,poll=null;
 function note2(t){const n=$('#note');n.style.display=t?'block':'none';n.textContent=t||''}
 async function loadAll(){
-  const tables=office?['customers','engineers','quotes','jobs','visits','timesheets','costs','invoices','config','profiles']:['visits','timesheets'];
-  const res=await Promise.all(tables.map(c=>sb.from(tbl(c)).select('*')));
+  const tables=office?['customers','engineers','quotes','jobs','visits','timesheets','costs','invoices','config','profiles','signoffs']:['visits','timesheets','signoffs'];
+  const res=await Promise.all(tables.map(c=>sb.from(tbl(c)).select(c==='signoffs'?SO_COLS:'*')));
   res.forEach((r,i)=>{const c=tables[i];if(r.error)throw r.error;S[c]={};r.data.forEach(row=>{const a=toApp(c,row);S[c][c==='config'?'main':a.id]=a})});
   if(!office)await loadEngJobs();
 }
@@ -762,7 +976,7 @@ async function loadEngJobs(){
 }
 function listen(){
   if(chan)sb.removeChannel(chan);
-  const tables=office?['customers','engineers','quotes','jobs','visits','timesheets','costs','invoices','settings','profiles']:['visits','timesheets'];
+  const tables=office?['customers','engineers','quotes','jobs','visits','timesheets','costs','invoices','settings','profiles','signoffs']:['visits','timesheets','signoffs'];
   chan=sb.channel('dbw');
   for(const t of tables)chan.on('postgres_changes',{event:'*',schema:'public',table:t},p=>{
     const c=t==='settings'?'config':t;
@@ -773,6 +987,7 @@ function listen(){
   chan.subscribe();
   clearInterval(poll);
   if(!office)poll=setInterval(()=>loadEngJobs().then(refresh).catch(()=>{}),60000);
+  // engineers get sign-offs for jobs added to them later via the periodic refresh
 }
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&prof)(office?loadAll():loadEngJobs()).then(refresh).catch(()=>{})});
 

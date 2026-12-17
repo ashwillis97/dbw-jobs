@@ -10,6 +10,11 @@ Job management for DBW Contracting Ltd: quotes, jobs with live job costing, engi
 - **Engineer** logins see only jobs they are assigned to, their own visits (not other engineers') and their own timesheets. No prices, margins or invoices. This is enforced by row-level security in the database, not just hidden in the app.
 - Office users add, reset and remove logins in **Settings → Logins** (via the `manage-user` edge function).
 
+## Sign-off and job sheets
+- Engineers add notes and photos to each of their visits (photos are resized on the phone, stored in the private `job-photos` bucket).
+- **Complete & sign off** shows every visit, note and photo on the job, then takes the customer's and engineer's signatures and marks the job complete.
+- The job sheet is generated from that. Office: *Save as PDF / Print*, email the customer, then *Mark as sent*. The dashboard lists job sheets not yet sent.
+
 ## Files
 - `index.html` – the whole app (no build step)
 - `supabase/migrations/` – database schema, security rules and functions

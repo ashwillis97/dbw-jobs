@@ -25,7 +25,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5;border-bottom:4px solid var(--gold)}
 .hb{max-width:1240px;margin:auto;display:flex;align-items:center;gap:22px;padding:0 16px;min-height:64px}
 .logo{text-decoration:none;display:flex;align-items:center;gap:10px;color:#fff;line-height:0;flex:none}
-.logo svg{height:34px;width:124px}
+.logo svg{height:46px;width:167px}
 .logo span{font:800 12px var(--head);letter-spacing:.14em;color:var(--gold);line-height:1;border-left:2px solid rgba(255,255,255,.25);padding-left:10px}
 nav.top{display:flex;gap:4px;overflow-x:auto;flex:1;align-self:stretch}
 nav.top a{color:#fff;text-decoration:none;padding:0 10px;display:flex;align-items:center;white-space:nowrap;font-weight:700;text-transform:uppercase;font-size:12.5px;letter-spacing:.05em;opacity:.78;border-bottom:3px solid transparent;margin-bottom:-4px}
@@ -42,7 +42,7 @@ nav.bot{display:none}
 #note{display:none;background:var(--gold);color:#17212d;padding:7px 16px;font-size:13px;font-weight:600;text-align:center}
 </style>
 <header><div class="hb">
- <a class="logo" href="#dashboard" aria-label="DBW Contracting, jobs home"><svg viewBox="-3 -5 450 124" aria-hidden="true"><path fill="#b7873d" d="M47.7 0 0 47.7v17L47.7 17zM52.3 0 100 47.7v17L52.3 17z"/><path fill="currentColor" d="M47.7 25.5 0 73.2v17l47.7-47.7zM52.3 25.5 100 73.2v17L52.3 42.5zM47.7 51 0 98.7v17L47.7 68zM52.3 51 100 98.7v17L52.3 68z"/><text x="160" y="75" fill="currentColor" font-family="Archivo,'Arial Black',system-ui,sans-serif" font-weight="800" font-size="107" style="font-stretch:125%" textLength="284" lengthAdjust="spacingAndGlyphs">DBW</text></svg><span>JOBS</span></a>
+ <a class="logo" href="#dashboard" aria-label="DBW Contracting, jobs home"><svg viewBox="-3 -5 450 124" aria-hidden="true"><path fill="#b7873d" d="M47.7 0 0 47.7v17L47.7 17zM52.3 0 100 47.7v17L52.3 17z"/><path fill="currentColor" d="M47.7 25.5 0 73.2v17l47.7-47.7zM52.3 25.5 100 73.2v17L52.3 42.5zM47.7 51 0 98.7v17L47.7 68zM52.3 51 100 98.7v17L52.3 68z"/><text x="160" y="75" fill="currentColor" font-family="Archivo,'Arial Black',system-ui,sans-serif" font-weight="800" font-size="107" style="font-stretch:125%" textLength="284" lengthAdjust="spacingAndGlyphs">DBW</text><text x="160" y="116" fill="currentColor" font-family="Archivo,Arial,system-ui,sans-serif" font-weight="600" font-size="20" style="font-stretch:125%" textLength="284" lengthAdjust="spacing">CONTRACTING</text></svg><span>JOBS</span></a>
  <nav class="top" id="nt"></nav>
  <button class="me" id="meBtn" data-a="account" hidden></button>
 </div><div id="note"></div></header>
@@ -81,13 +81,13 @@ a.no{border-bottom:2px solid var(--gold)}
 #login[hidden]{display:none}
 .lg{width:min(420px,100%);background:var(--card);border-top:5px solid var(--gold);padding:28px 24px}
 .lg .lh{background:var(--navy);margin:-28px -24px 22px;padding:22px 24px;display:flex;align-items:center;gap:12px;color:#fff}
-.lg .lh svg{height:38px;width:138px}.lg .lh span{font:800 12px var(--head);letter-spacing:.14em;color:var(--gold);border-left:2px solid rgba(255,255,255,.25);padding-left:12px}
+.lg .lh svg{height:50px;width:181px}.lg .lh span{font:800 12px var(--head);letter-spacing:.14em;color:var(--gold);border-left:2px solid rgba(255,255,255,.25);padding-left:12px}
 .lg h1{font-size:28px;margin-bottom:6px}.lg p{margin:0 0 16px;color:var(--mut);font-size:14px}
 .lg .fg{grid-template-columns:1fr}.lg button.p{width:100%;margin-top:16px;min-height:48px}
 .lg .lnk{background:none;border:0;padding:0;min-height:0;margin-top:14px;color:var(--mut);font-size:12px;text-decoration:underline}.lg .lnk:hover{background:none;color:var(--ink)}
 .lg .ok{color:var(--good);font-size:13px;font-weight:600;margin-top:8px}
 </style>
-<div id="login" hidden><div class="lg"><div class="lh"><svg viewBox="-3 -5 450 124" aria-hidden="true"><path fill="#b7873d" d="M47.7 0 0 47.7v17L47.7 17zM52.3 0 100 47.7v17L52.3 17z"/><path fill="currentColor" d="M47.7 25.5 0 73.2v17l47.7-47.7zM52.3 25.5 100 73.2v17L52.3 42.5zM47.7 51 0 98.7v17L47.7 68zM52.3 51 100 98.7v17L52.3 68z"/><text x="160" y="75" fill="currentColor" font-family="Archivo,'Arial Black',system-ui,sans-serif" font-weight="800" font-size="107" style="font-stretch:125%" textLength="284" lengthAdjust="spacingAndGlyphs">DBW</text></svg><span>JOBS</span></div><div id="lgBody"></div></div></div>
+<div id="login" hidden><div class="lg"><div class="lh"><svg viewBox="-3 -5 450 124" aria-hidden="true"><path fill="#b7873d" d="M47.7 0 0 47.7v17L47.7 17zM52.3 0 100 47.7v17L52.3 17z"/><path fill="currentColor" d="M47.7 25.5 0 73.2v17l47.7-47.7zM52.3 25.5 100 73.2v17L52.3 42.5zM47.7 51 0 98.7v17L47.7 68zM52.3 51 100 98.7v17L52.3 68z"/><text x="160" y="75" fill="currentColor" font-family="Archivo,'Arial Black',system-ui,sans-serif" font-weight="800" font-size="107" style="font-stretch:125%" textLength="284" lengthAdjust="spacingAndGlyphs">DBW</text><text x="160" y="116" fill="currentColor" font-family="Archivo,Arial,system-ui,sans-serif" font-weight="600" font-size="20" style="font-stretch:125%" textLength="284" lengthAdjust="spacing">CONTRACTING</text></svg><span>JOBS</span></div><div id="lgBody"></div></div></div>
 <main id="main"><p class="sub">Loading DBW Jobs…</p></main>
 
 <style>
@@ -134,7 +134,7 @@ a.no{border-bottom:2px solid var(--gold)}
 .so .vis2{border-bottom:1px solid var(--line);padding:10px 0}
 .sheet{background:#fff;color:#17212d;max-width:860px;margin:0 auto;border:1px solid var(--line)}
 .sheet .sh{background:#17212d;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 24px;border-bottom:5px solid #b7873d}
-.sheet .sh svg{height:34px;width:124px}.sheet .sh h1{font-size:22px;color:#fff}.sheet .sh .no{color:#b7873d;font-size:15px}
+.sheet .sh svg{height:46px;width:167px}.sheet .sh h1{font-size:22px;color:#fff}.sheet .sh .no{color:#b7873d;font-size:15px}
 .sheet .sb{padding:20px 24px}
 .sheet h2{font-size:14px;color:#555e69;margin:22px 0 8px;padding-bottom:6px;border-bottom:2px solid #17212d}
 .sheet table td{color:#17212d;border-color:#d9dce0}.sheet .sub{color:#555e69}
@@ -658,7 +658,7 @@ function invForm(id,pre){
 function viewInv(id){
   const i=S.invoices[id],j=S.jobs[i.jobId]||{},c=cust(j.customerId),vat=i.net*i.vat/100;
   const txt=`${cfg().company}\nInvoice ${i.no}\nDate: ${fd(i.date)}   Due: ${fd(invDue(i))}\nTo: ${c.name}${c.address?', '+c.address:''}\nJob: ${j.no||''} ${j.title||''}${j.order?'\nYour order: '+j.order:''}\n\n${i.desc||''}\n\nNet: ${gbp(i.net)}\nVAT ${i.vat}%: ${gbp(vat)}\nTotal: ${gbp(i.net+vat)}`;
-  openModal(`<div class="inv-h"><svg viewBox="-3 -5 450 124" aria-hidden="true"><path fill="#b7873d" d="M47.7 0 0 47.7v17L47.7 17zM52.3 0 100 47.7v17L52.3 17z"/><path fill="currentColor" d="M47.7 25.5 0 73.2v17l47.7-47.7zM52.3 25.5 100 73.2v17L52.3 42.5zM47.7 51 0 98.7v17L47.7 68zM52.3 51 100 98.7v17L52.3 68z"/><text x="160" y="75" fill="currentColor" font-family="Archivo,'Arial Black',system-ui,sans-serif" font-weight="800" font-size="107" style="font-stretch:125%" textLength="284" lengthAdjust="spacingAndGlyphs">DBW</text></svg><div style="text-align:right"><div class="no">${esc(i.no)}</div>${pill(invSt(i))}</div></div>
+  openModal(`<div class="inv-h"><svg viewBox="-3 -5 450 124" aria-hidden="true"><path fill="#b7873d" d="M47.7 0 0 47.7v17L47.7 17zM52.3 0 100 47.7v17L52.3 17z"/><path fill="currentColor" d="M47.7 25.5 0 73.2v17l47.7-47.7zM52.3 25.5 100 73.2v17L52.3 42.5zM47.7 51 0 98.7v17L47.7 68zM52.3 51 100 98.7v17L52.3 68z"/><text x="160" y="75" fill="currentColor" font-family="Archivo,'Arial Black',system-ui,sans-serif" font-weight="800" font-size="107" style="font-stretch:125%" textLength="284" lengthAdjust="spacingAndGlyphs">DBW</text><text x="160" y="116" fill="currentColor" font-family="Archivo,Arial,system-ui,sans-serif" font-weight="600" font-size="20" style="font-stretch:125%" textLength="284" lengthAdjust="spacing">CONTRACTING</text></svg><div style="text-align:right"><div class="no">${esc(i.no)}</div>${pill(invSt(i))}</div></div>
   <div class="grid2" style="margin:14px 0;gap:8px"><div><div class="sub">Invoice to</div><b>${esc(c.name)}</b><div>${esc(c.address)}</div></div><div><div class="sub">Date / due</div>${fd(i.date)} · due ${fd(invDue(i))}<div class="sub" style="margin-top:6px">Job</div>${esc(j.no||'')} ${esc(j.title||'')}${j.order?`<div class="sub">Order ${esc(j.order)}</div>`:''}</div></div>
   <p style="white-space:pre-wrap">${esc(i.desc)}</p>
   <table><tbody><tr><td>Net</td><td class="n">${gbp(i.net)}</td></tr><tr><td>VAT ${esc(i.vat)}%</td><td class="n">${gbp(vat)}</td></tr><tr><td><b>Total due</b></td><td class="n"><b>${gbp(i.net+vat)}</b></td></tr></tbody></table>

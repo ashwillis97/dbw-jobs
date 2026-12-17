@@ -503,7 +503,7 @@ function vJobsEng(){
   return `<div class="card"><h2>Open</h2>${open.length?t(open):'<p class="sub">No open jobs.</p>'}</div>${done.length?`<div class="card" style="margin-top:20px"><h2>Finished</h2>${t(done)}</div>`:''}`;
 }
 function commentsCard(j,locked){
-  return `<div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">Overall job comments</h2></div><p class="sub" style="margin:-4px 0 10px">A summary of the whole job. This goes on the job sheet.</p>${locked?`<p style="white-space:pre-wrap;margin:0">${esc(j.workSummary||'No comments.')}</p>`:`<textarea id="wsum" data-job="${esc(j.id)}" style="width:100%;min-height:110px;font:inherit;font-size:16px;padding:9px 10px;border:2px solid var(--line);border-radius:0;resize:vertical;box-sizing:border-box">${esc(j.workSummary||'')}</textarea><div style="display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:10px"><span class="sub" id="wsum_m"></span><button class="p" data-a="saveSummary" data-id="${esc(j.id)}">Save comments</button></div>`}</div>`;
+  return `<div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">Completion notes</h2></div><p class="sub" style="margin:-4px 0 10px">A summary of the whole job. Add to it as you go; it goes on the job sheet.</p>${locked?`<p style="white-space:pre-wrap;margin:0">${esc(j.workSummary||'No notes yet.')}</p>`:`<textarea id="wsum" data-job="${esc(j.id)}" style="width:100%;min-height:110px;font:inherit;font-size:16px;padding:9px 10px;border:2px solid var(--line);border-radius:0;resize:vertical;box-sizing:border-box">${esc(j.workSummary||'')}</textarea><div style="display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:10px"><span class="sub" id="wsum_m"></span><button class="p" data-a="saveSummary" data-id="${esc(j.id)}">Save notes</button></div>`}</div>`;
 }
 function vJobEng(id){
   const j=S.jobs[id];if(!j)return `<button class="back" data-a="back">‹ My jobs</button><p class="sub">This job isn’t assigned to you any more.</p>`;
@@ -815,7 +815,7 @@ async function signoff(jid){
   ${missing.length?`<p class="pill w" style="margin-top:6px">${missing.length} of your visits have no notes yet</p>`:''}
   <h3>Visits</h3>${vs.length?vs.map(v=>`<div class="vis2"><b>${fd(v.date)}</b> <span class="sub">${esc(v.start_time||'')}${v.end_time?'–'+esc(v.end_time):''} · ${esc(v.engineer_name||'Unassigned')}</span>${v.report?`<div class="vrep">${esc(v.report)}</div>`:'<div class="sub">No notes</div>'}${photoGrid(ps.filter(p=>p.visitId===v.id),false).replace('<p class="sub">No photos yet.</p>','')}</div>`).join(''):'<p class="sub">No visits recorded.</p>'}
   ${ps.some(p=>!p.visitId)?`<h3>Other photos</h3>${photoGrid(ps.filter(p=>!p.visitId),false)}`:''}
-  <form id="sof"><div class="fg" style="margin-top:16px"><label class="full">Overall job comments (goes on the job sheet)<textarea id="so_s" >${esc(S.jobs[jid]?.workSummary||vs.map(v=>v.report).filter(Boolean).join('\n\n'))}</textarea></label></div>
+  <form id="sof"><div class="fg" style="margin-top:16px"><label class="full">Completion notes<textarea id="so_s" >${esc(S.jobs[jid]?.workSummary||vs.map(v=>v.report).filter(Boolean).join('\n\n'))}</textarea></label></div>
   <h3>Customer sign-off</h3>
   <div class="fg"><label class="full">Customer name<input id="so_cn" autocomplete="off" value="${esc(c.contact||'')}"></label></div>
   <div id="so_cw" style="margin-top:10px">${sigHTML('so_c','Customer')}</div>

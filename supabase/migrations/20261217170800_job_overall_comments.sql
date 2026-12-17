@@ -17,7 +17,7 @@ begin
     if removed is not null then perform private.log(new.id,null,'Engineers','Removed '||removed); end if;
   end if;
   perform private.diff_log(new.id,null,'Job details',null,to_jsonb(old),to_jsonb(new),
-    '{"title":["Job title","text"],"customer_id":["Customer","customer"],"site":["Site","text"],"order_no":["Order no.","text"],"due":["Target date","date"],"sale":["Sale price","money"],"est_mat":["Estimated materials","money"],"est_lab":["Estimated labour","money"],"description":["Description","long"],"work_summary":["Overall job comments","long"]}'::jsonb);
+    '{"title":["Job title","text"],"customer_id":["Customer","customer"],"site":["Site","text"],"order_no":["Order no.","text"],"due":["Target date","date"],"sale":["Sale price","money"],"est_mat":["Estimated materials","money"],"est_lab":["Estimated labour","money"],"description":["Description","long"],"work_summary":["Completion notes","long"]}'::jsonb);
   return new;
 end $function$;
 

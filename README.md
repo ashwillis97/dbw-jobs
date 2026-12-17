@@ -26,6 +26,10 @@ Job management for DBW Contracting Ltd: quotes, jobs with live job costing, engi
 - POs linked to a job count as job costs (except Cancelled), reducing profit and margin. POs raised on a quote move to the job when the quote is accepted.
 - Branded PO document to save as PDF and email to the supplier; receipts and supplier invoices can be attached (never visible to engineers).
 
+## History timeline
+- Every job and quote has a History log (office only), recorded by database triggers so engineer phone actions and office changes are always captured: status changes, engineers assigned, visits booked/changed/removed, visit notes, photos, time logged, costs, POs, invoices, files, signatures and job sheet sent.
+- Each entry shows who, when, and whether it came from an engineer's phone, the office, or the system. A job's history includes its original quote.
+
 ## Files
 - `index.html` – the whole app (no build step)
 - `supabase/migrations/` – database schema, security rules and functions

@@ -138,6 +138,15 @@ a.no{border-bottom:2px solid var(--gold)}
 .att .nm{flex:1;min-width:0;overflow-wrap:anywhere}.att .nm a{color:var(--ink);font-weight:600}.att .nm .sub{display:block}
 .att li button{min-height:34px;padding:0 10px;font-size:11px}
 .pend{margin:6px 0 0;padding:0;list-style:none;font-size:13px}.pend li{padding:3px 0;color:var(--mut)}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:'';position:absolute;left:19px;top:8px;bottom:8px;border-left:2px dotted var(--line)}
+.tl li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;padding:10px 0;position:relative}
+.tl .ic{width:40px;height:40px;border:2px solid var(--ink);background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.tl .ic.mobile{border-color:var(--gold);color:var(--gold)}.tl .ic.system{border-color:var(--line);color:var(--mut)}
+.tl .ic svg{width:18px;height:18px}
+.tl .hd{font-weight:700;font-size:14px}.tl .hd span{color:var(--mut);font-weight:600}.tl .hd em{font-style:normal;color:var(--gold)}
+.tl .ms{font-size:14px;margin-top:2px;overflow-wrap:anywhere}.tl .ms span{color:var(--mut)}
+.tlf{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.tlf button{min-height:34px;padding:0 12px;font-size:11px}.tlf button.on{background:var(--ink);color:var(--card)}
 .vrep{margin:6px 0 0;padding:8px 10px;background:var(--zone);border-left:3px solid var(--gold);white-space:pre-wrap;font-size:14px}
 .prog{height:6px;background:var(--zone);margin-top:8px}.prog i{display:block;height:100%;background:var(--gold);width:0}
 .so h3{font-size:14px;margin:20px 0 8px;color:var(--mut)}
@@ -365,7 +374,7 @@ function renderBody(){const b=$('#body');if(!b)return;
   if(!prof){b.innerHTML='';return}
   if(detail){if(detail.t==='sheet'){if(b.dataset.sheet!==detail.id){b.dataset.sheet=detail.id;vSheet(detail.id,b)}return}
     if(detail.t==='podoc'){b.innerHTML=vPODoc(detail.id);b.querySelectorAll('.attbox').forEach(fillAtt);return}
-    const f=office?{job:vJob,quote:vQuote,po:vPO}[detail.t]:vJobEng;b.innerHTML=f(detail.id);const g=$('#jph');if(g)fillPhotos(g,g.dataset.job,null,true);b.querySelectorAll('.attbox').forEach(fillAtt);return}
+    const f=office?{job:vJob,quote:vQuote,po:vPO}[detail.t]:vJobEng;b.innerHTML=f(detail.id);const g=$('#jph');if(g)fillPhotos(g,g.dataset.job,null,true);b.querySelectorAll('.attbox').forEach(fillAtt);const hb=$('#hist');if(hb&&office)fillHist(hb);const tb=b.querySelector('.tabs .on');if(tb){const s=tb.parentElement;s.scrollLeft=tb.offsetLeft-s.clientWidth/2+tb.clientWidth/2}return}
   if(!office){b.innerHTML={dashboard:vDashEng,jobs:vJobsEng,schedule:vSched,timesheets:vTime}[view]();return}
   b.innerHTML={dashboard:vDash,jobs:vJobs,quotes:vQuotes,schedule:vSched,timesheets:vTime,invoices:vInv,pos:vPOs,customers:vCust,settings:vSet}[view]();
 }
@@ -435,6 +444,7 @@ function vJob(id){
      ${f.est&&f.cost>f.est?`<p class="over">Over estimate by ${gbp(f.cost-f.est)}</p>`:''}</div></div>`,
    visits:sec('Visits','newVisit',L('visits').filter(v=>v.jobId===id).sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start)),['Date','Engineer','Time','Notes'],v=>[fd(v.date),esc(eng(v.engineerId).name),esc((v.start||'')+(v.end?'–'+v.end:'')),esc(v.notes)+(v.report?`<div class="vrep">${esc(v.report)}</div>`:'')],'visits'),
    signoff:soTab(id),
+   history:`<h2 style="margin-bottom:12px">History</h2>${histBox(id,j.quoteId)}`,
    files:`<div class="sec"><h2 style="margin:0">Files</h2><button class="p" data-a="addAtt" data-id="j:${esc(id)}">Add files</button></div><div class="attbox" data-key="j:${esc(id)}"><p class="sub">Loading…</p></div>`,
    time:labBy(f)+sec('Labour','newTime',f.ts.sort((a,b)=>b.date.localeCompare(a.date)),['Date','Engineer','Hours','Cost','Notes'],t=>[fd(t.date),esc(eng(t.engineerId).name),`<span class="n">${(+t.hours).toFixed(2)}</span>`,gbp(t.hours*t.rate),esc(t.notes)],'timesheets',`${f.hours.toFixed(2)} hrs · ${gbp(f.labour)}`),
    costs:poBlock({jobId:id},f.pos,'')+sec('Other materials & costs','newCost',f.cs.sort((a,b)=>b.date.localeCompare(a.date)),['Date','Type','Supplier','Description','Amount'],x=>[fd(x.date),esc(x.kind),esc(x.supplier),esc(x.desc)+(x.ref?`<div class="sub">Ref ${esc(x.ref)}</div>`:''),gbp(x.amount)],'costs',gbp(f.materials+f.sub+f.other)),
@@ -445,7 +455,7 @@ function vJob(id){
   <div class="jh"><div><span class="no" style="font-size:14px;color:var(--gold)">${esc(j.no)}</span> ${pill(j.status)}<h1>${esc(j.title||'Untitled job')}</h1><div class="sub">${esc(c.name)}${j.site?' · '+esc(j.site):''}</div></div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><select id="jst" data-id="${esc(id)}" aria-label="Job status" class="jsel">${JOB_ST.map(s=>`<option${s===j.status?' selected':''}>${s}</option>`).join('')}</select><button data-a="editJob" data-id="${esc(id)}">Edit</button></div></div>
   <div class="cost"><div><span>Sale price</span><b>${gbp(f.sale)}</b><em>${gbp(f.invoiced)} invoiced</em></div><div><span>Materials &amp; POs</span><b>${gbp(f.matAll)}</b><em>${f.cs.length+f.pos.length} item${f.cs.length+f.pos.length===1?'':'s'}</em></div><div><span>Labour</span><b>${gbp(f.labour)}</b><em>${f.hours.toFixed(1)} hrs</em></div><div><span>Profit</span><b>${gbp(f.profit)}</b><em>&nbsp;</em></div><div><span>Margin</span><b class="mg ${mgClass(f.margin)}">${f.sale?pct(f.margin):'–'}</b><em>&nbsp;</em></div></div>
-  <div class="tabs">${[['overview','Overview'],['visits','Visits'],['time','Labour'],['costs','Materials & POs'],['invoices','Invoices'],['files','Files'],['signoff','Sign-off']].map(([k,t])=>`<button class="${k===jobTab?'on':''}" data-a="jtab" data-id="${k}">${t}</button>`).join('')}</div>
+  <div class="tabs">${[['overview','Overview'],['visits','Visits'],['time','Labour'],['costs','Materials & POs'],['invoices','Invoices'],['files','Files'],['signoff','Sign-off'],['history','History']].map(([k,t])=>`<button class="${k===jobTab?'on':''}" data-a="jtab" data-id="${k}">${t}</button>`).join('')}</div>
   <div class="card">${T[jobTab]}</div>`;
 }
 function labBy(f){
@@ -517,7 +527,8 @@ function vQuote(id){
   <div class="card scroll"><table class="stack"><thead><tr><th>Type</th><th>Description</th><th class="n">Qty</th><th class="n">Unit cost</th><th class="n">Line cost</th></tr></thead><tbody>${(x.lines||[]).map(l=>`<tr><td>${esc(l.type)}</td><td>${esc(l.desc)}</td><td class="n">${esc(l.qty)}</td><td class="n">${gbp(l.cost)}</td><td class="n">${gbp(l.qty*l.cost)}</td></tr>`).join('')||'<tr><td colspan="5" class="sub">No lines.</td></tr>'}</tbody></table>
   ${x.notes?`<p style="white-space:pre-wrap;margin-top:12px">${esc(x.notes)}</p>`:''}</div>
   <div class="card" style="margin-top:20px">${(()=>{const ps=L('pos').filter(o=>o.quoteId===id&&!o.jobId&&o.status!=='Cancelled'),pt=sum(ps,poTot);return poBlock({quoteId:id},ps,ps.length&&pt>t.mat?`<span class="pill r">${gbp(pt)} raised vs ${gbp(t.mat)} quoted materials</span>`:'')})()}</div>
-  <div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">Attachments</h2><button data-a="addAtt" data-id="q:${esc(id)}">Add files</button></div><div class="attbox" data-key="q:${esc(id)}"><p class="sub">Loading…</p></div></div>`;
+  <div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">Attachments</h2><button data-a="addAtt" data-id="q:${esc(id)}">Add files</button></div><div class="attbox" data-key="q:${esc(id)}"><p class="sub">Loading…</p></div></div>
+  <div class="card" style="margin-top:20px"><h2 style="margin-bottom:12px">History</h2>${histBox(x.jobId,id)}</div>`;
 }
 
 /* schedule */
@@ -853,6 +864,24 @@ async function vSheet(jid,b){
   </article>`;
 }
 
+/* ---------- history timeline ---------- */
+const TL_IC={mobile:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 3v15h10V4zm5 16.2a1 1 0 1 0 0 .01z"/></svg>',
+ office:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6z"/></svg>',
+ system:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-1-6h2l.5 2.6 2 .8 2.2-1.5 1.4 1.4-1.5 2.2.8 2 2.6.5v2l-2.6.5-.8 2 1.5 2.2-1.4 1.4-2.2-1.5-2 .8L13 22h-2l-.5-2.6-2-.8-2.2 1.5-1.4-1.4 1.5-2.2-.8-2L2 13v-2l2.6-.5.8-2-1.5-2.2 1.4-1.4 2.2 1.5 2-.8z"/></svg>'};
+let tlFilter='all';
+const histBox=(jobId,quoteId)=>`<div class="tlf">${[['all','All'],['mobile','Engineers'],['office','Office']].map(([k,t])=>`<button type="button" class="${k===tlFilter?'on':''}" data-a="tlf" data-id="${k}">${t}</button>`).join('')}</div><div id="hist" data-job="${esc(jobId||'')}" data-quote="${esc(quoteId||'')}"><p class="sub">Loading…</p></div>`;
+async function fillHist(el){
+  const jid=el.dataset.job,qid=el.dataset.quote,ors=[];
+  if(jid)ors.push('job_id.eq.'+jid);if(qid)ors.push('quote_id.eq.'+qid);if(!ors.length)return;
+  const r=await sb.from('activity').select('*').or(ors.join(',')).order('created_at',{ascending:false}).limit(500);
+  if(!el.isConnected)return;
+  if(r.error){el.innerHTML=`<p class="err">${esc(friendly(r.error))}</p>`;return}
+  const rows=r.data.filter(a=>tlFilter==='all'||a.source===tlFilter||(tlFilter==='office'&&a.source==='system'));
+  if(!rows.length){el.innerHTML='<p class="sub">Nothing recorded yet.</p>';return}
+  el.innerHTML=`<ol class="tl">${rows.map(a=>{const d=new Date(a.created_at);const src=TL_IC[a.source]?a.source:'office';
+    return `<li><span class="ic ${src}" title="${src==='mobile'?'Engineer (mobile)':src==='system'?'System':'Office'}">${TL_IC[src]}</span><div><div class="hd">${esc(a.actor_name||'System')} <span>(${d.toLocaleDateString('en-GB')})</span> · <em>${esc(a.kind)}</em></div><div class="ms">${esc(a.message)} <span>(${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})})</span></div></div></li>`}).join('')}</ol>`;
+}
+
 /* ---------- purchase orders ---------- */
 const poLink=o=>{const j=o.jobId&&S.jobs[o.jobId],q=!j&&o.quoteId&&S.quotes[o.quoteId];return j?{k:'job',id:j.id,label:`${j.no} · ${j.title}`}:q?{k:'quote',id:q.id,label:`${q.no} · ${q.title||'Quote'}`}:null};
 function poRows(ps){
@@ -1130,6 +1159,7 @@ document.addEventListener('click',async e=>{
    jtab:()=>{jobTab=id;renderBody()},
    newJob:()=>jobForm(), editJob:()=>jobForm(id), newQuote:()=>quoteForm(), editQuote:()=>quoteForm(id), accept:()=>accept(id),
    newCust:()=>custForm(), newEng:()=>engForm(), editCfg:cfgForm,
+   tlf:()=>{tlFilter=id;el.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===el));const hb=$('#hist');if(hb)fillHist(hb)},
    addAtt:()=>addAttForm(id),
    newPO:()=>{const pre={};if(id){const[k,x]=id.split(':');if(k==='j')pre.jobId=x;else{pre.quoteId=x;if(S.quotes[x]?.jobId)pre.jobId=S.quotes[x].jobId}}poForm(null,pre)},
    editPO:()=>poForm(id), po:()=>{closeModal();detail={t:'po',id};render()}, podoc:()=>{detail={t:'podoc',id};render()},
@@ -1176,6 +1206,7 @@ function listen(){
   if(chan)sb.removeChannel(chan);
   const tables=office?['customers','engineers','quotes','jobs','visits','timesheets','costs','invoices','settings','profiles','signoffs','purchase_orders']:['visits','timesheets','signoffs'];
   chan=sb.channel('dbw');
+  if(office)chan.on('postgres_changes',{event:'INSERT',schema:'public',table:'activity'},()=>{const hb=$('#hist');if(hb)fillHist(hb)});
   for(const t of tables)chan.on('postgres_changes',{event:'*',schema:'public',table:t},p=>{
     const c=COLOF[t]||t;
     if(p.eventType==='DELETE'){const k=c==='profiles'?p.old.user_id:p.old.id;if(k)delete S[c][k]}

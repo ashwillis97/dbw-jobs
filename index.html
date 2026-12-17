@@ -445,7 +445,7 @@ function vJob(id){
    visits:sec('Visits','newVisit',L('visits').filter(v=>v.jobId===id).sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start)),['Date','Engineer','Time','Notes'],v=>[fd(v.date),esc(eng(v.engineerId).name),esc((v.start||'')+(v.end?'–'+v.end:'')),esc(v.notes)+(v.report?`<div class="vrep">${esc(v.report)}</div>`:'')],'visits'),
    signoff:soTab(id),
    history:`<h2 style="margin-bottom:12px">History</h2>${histBox(id,j.quoteId)}`,
-   files:`<div class="sec"><h2 style="margin:0">Files</h2><button class="p" data-a="addAtt" data-id="j:${esc(id)}">Add files</button></div><div class="attbox" data-key="j:${esc(id)}"><p class="sub">Loading…</p></div>`,
+   files:`<div class="sec"><h2 style="margin:0">Attachments</h2><button class="p" data-a="addAtt" data-id="j:${esc(id)}">Add files</button></div><div class="attbox" data-key="j:${esc(id)}"><p class="sub">Loading…</p></div>`,
    time:labBy(f)+sec('Labour','newTime',f.ts.sort((a,b)=>b.date.localeCompare(a.date)),['Date','Engineer','Hours','Cost','Notes'],t=>[fd(t.date),esc(eng(t.engineerId).name),`<span class="n">${(+t.hours).toFixed(2)}</span>`,gbp(t.hours*t.rate),esc(t.notes)],'timesheets',`${f.hours.toFixed(2)} hrs · ${gbp(f.labour)}`),
    costs:poBlock({jobId:id},f.pos,'')+sec('Other materials & costs','newCost',f.cs.sort((a,b)=>b.date.localeCompare(a.date)),['Date','Type','Supplier','Description','Amount'],x=>[fd(x.date),esc(x.kind),esc(x.supplier),esc(x.desc)+(x.ref?`<div class="sub">Ref ${esc(x.ref)}</div>`:''),gbp(x.amount)],'costs',gbp(f.materials+f.sub+f.other)),
    invoices:sec('Invoices','newInv',f.inv.sort(byNo),['Invoice','Date','Status','Net','Gross'],i=>[`<span class="no">${esc(i.no)}</span>`,fd(i.date),pill(invSt(i)),gbp(i.net),gbp(i.net*(1+i.vat/100))],'invoices',`${gbp(f.invoiced)} of ${gbp(f.sale)} invoiced`)
@@ -455,7 +455,7 @@ function vJob(id){
   <div class="jh"><div><span class="no" style="font-size:14px;color:var(--gold)">${esc(j.no)}</span> ${pill(j.status)}<h1>${esc(j.title||'Untitled job')}</h1><div class="sub">${esc(c.name)}${j.site?' · '+esc(j.site):''}</div></div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><select id="jst" data-id="${esc(id)}" aria-label="Job status" class="jsel">${JOB_ST.map(s=>`<option${s===j.status?' selected':''}>${s}</option>`).join('')}</select><button data-a="editJob" data-id="${esc(id)}">Edit</button></div></div>
   <div class="cost"><div><span>Sale price</span><b>${gbp(f.sale)}</b><em>${gbp(f.invoiced)} invoiced</em></div><div><span>Materials &amp; POs</span><b>${gbp(f.matAll)}</b><em>${f.cs.length+f.pos.length} item${f.cs.length+f.pos.length===1?'':'s'}</em></div><div><span>Labour</span><b>${gbp(f.labour)}</b><em>${f.hours.toFixed(1)} hrs</em></div><div><span>Profit</span><b>${gbp(f.profit)}</b><em>&nbsp;</em></div><div><span>Margin</span><b class="mg ${mgClass(f.margin)}">${f.sale?pct(f.margin):'–'}</b><em>&nbsp;</em></div></div>
-  <div class="tabs">${[['overview','Overview'],['visits','Visits'],['time','Labour'],['costs','Materials & POs'],['invoices','Invoices'],['files','Files'],['signoff','Sign-off'],['history','History']].map(([k,t])=>`<button class="${k===jobTab?'on':''}" data-a="jtab" data-id="${k}">${t}</button>`).join('')}</div>
+  <div class="tabs">${[['overview','Overview'],['visits','Visits'],['time','Labour'],['costs','Materials & POs'],['invoices','Invoices'],['files','Attachments'],['signoff','Job sheet'],['history','History']].map(([k,t])=>`<button class="${k===jobTab?'on':''}" data-a="jtab" data-id="${k}">${t}</button>`).join('')}</div>
   <div class="card">${T[jobTab]}</div>`;
 }
 function labBy(f){
@@ -822,7 +822,7 @@ async function signoff(jid){
 
 function soTab(jid){
   const so=lastSO(jid);
-  return `<div class="sec"><h2 style="margin:0">Sign-off &amp; job sheet</h2><button class="p" data-a="sheet" data-id="${esc(jid)}">Open job sheet</button></div>
+  return `<div class="sec"><h2 style="margin:0">Job sheet</h2><button class="p" data-a="sheet" data-id="${esc(jid)}">Open job sheet</button></div>
   ${so?`<table><tbody><tr><td class="sub">Signed</td><td>${fdt(so.signedAt)} by ${esc(so.engineerName||'engineer')}</td></tr><tr><td class="sub">Customer</td><td>${so.customerUnavailable?`Not available: ${esc(so.unavailableReason)}`:esc(so.customerName)}</td></tr><tr><td class="sub">Sent to customer</td><td>${so.sentAt?fdt(so.sentAt):'<span class="pill w">Not sent yet</span>'}</td></tr></tbody></table>`:'<p class="sub">Not signed off yet.</p>'}
   <h2 style="margin:20px 0 10px">Photos</h2><div id="jph" data-job="${esc(jid)}"><p class="sub">Loading photos…</p></div>`;
 }

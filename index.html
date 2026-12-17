@@ -114,10 +114,13 @@ a.no{border-bottom:2px solid var(--gold)}
 .fg textarea{min-height:84px;resize:vertical}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;justify-content:flex-end}.acts .sp{margin-right:auto}
 .err{color:var(--bad);font-size:13px;font-weight:600;margin-top:8px}
-.li{display:grid;grid-template-columns:120px minmax(0,1fr) 70px 100px 44px;gap:6px;margin-bottom:6px;align-items:center}
+.li{display:grid;grid-template-columns:120px minmax(0,1fr) 70px 100px 100px 44px;gap:6px;margin-bottom:6px;align-items:center}
+.li.lh{margin-bottom:2px;font-size:12px;font-weight:600;color:var(--mut)}
+.li .lf{display:contents}.li .ml{display:none}
+.li input:disabled{background:var(--zone);color:var(--mut)}
 .li button{min-height:44px;padding:0;font-size:18px}
 .li.po{grid-template-columns:minmax(0,1fr) 70px 100px 44px}
-@media(max-width:600px){.li{grid-template-columns:1fr 1fr 44px;padding-bottom:8px;border-bottom:1px solid var(--line)}.li .ld{grid-column:1/-1;order:-1}}
+@media(max-width:600px){.li{grid-template-columns:repeat(3,minmax(0,1fr)) 44px;padding-bottom:10px;border-bottom:1px solid var(--line);align-items:end}.li .lf{display:flex;flex-direction:column;gap:3px}.li .ml{display:block;font-size:12px;font-weight:600;color:var(--mut)}.li .lf.ld{grid-column:1/-1;order:-1}.li .lf:has(select){grid-column:1/-1}.li.lh{display:none}}
 .tot{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:2px solid var(--ink);font-size:13px;text-transform:uppercase;font-weight:700;letter-spacing:.04em;color:var(--mut)}.tot b{font:800 16px var(--head);color:var(--ink);letter-spacing:0;margin-left:4px}
 .tot b.mg.g{color:var(--good)}.tot b.mg.w{color:var(--warn)}.tot b.mg.r{color:var(--bad)}
 </style>
@@ -283,12 +286,14 @@ const cust=id=>S.customers[id]||{name:'—'};
 const custOf=j=>office?cust(j.customerId):{name:j.cName||'—',contact:j.cContact,phone:j.cPhone,address:j.cAddress};
 const eng=id=>S.engineers[id]||{name:'Unassigned'};
 const jobLabel=j=>j?`${j.no} · ${custOf(j).name}${j.title?' · '+j.title:''}`:'—';
+const unitSell=(l,m)=>l.type==='Labour'&&l.sell!=null&&l.sell!==''?+l.sell:(+l.cost||0)*(1+m);
 function quoteTot(q){
   const ls=q.lines||[],m=(+q.markup||0)/100;
   const cost=sum(ls,l=>l.qty*l.cost);
   const mat=sum(ls.filter(l=>l.type!=='Labour'),l=>l.qty*l.cost), lab=sum(ls.filter(l=>l.type==='Labour'),l=>l.qty*l.cost);
-  const sell=q.price>0?+q.price:cost*(1+m);
-  return {cost,mat,lab,sell,profit:sell-cost,margin:sell?(sell-cost)/sell:NaN};
+  const listed=sum(ls,l=>l.qty*unitSell(l,m));
+  const sell=q.price>0?+q.price:listed;
+  return {cost,mat,lab,sell,listed,profit:sell-cost,margin:sell?(sell-cost)/sell:NaN};
 }
 function fin(j){
   const ts=L('timesheets').filter(t=>t.jobId===j.id), cs=L('costs').filter(c=>c.jobId===j.id), inv=L('invoices').filter(i=>i.jobId===j.id);
@@ -524,7 +529,7 @@ function vQuote(id){
   <div class="jh"><div><span class="no" style="font-size:14px;color:var(--gold)">${esc(x.no)}</span> ${pill(x.status)}<h1>${esc(x.title||'Quote')}</h1><div class="sub">${esc(c.name)} · ${fd(x.date)}</div></div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button data-a="editQuote" data-id="${esc(id)}">Edit</button>${jb?`<button class="p" data-a="job" data-id="${esc(jb.id)}">Open job ${esc(jb.no)}</button>`:`<button class="p" data-a="accept" data-id="${esc(id)}">Accept quote</button>`}</div></div>
   <div class="cost"><div><span>Materials cost</span><b>${gbp(t.mat)}</b></div><div><span>Labour cost</span><b>${gbp(t.lab)}</b></div><div><span>Quote price</span><b>${gbp(t.sell)}</b><em>ex VAT</em></div><div><span>Profit</span><b>${gbp(t.profit)}</b></div><div><span>Margin</span><b class="mg ${mgClass(t.margin)}">${pct(t.margin)}</b></div></div>
-  <div class="card scroll"><table class="stack"><thead><tr><th>Type</th><th>Description</th><th class="n">Qty</th><th class="n">Unit cost</th><th class="n">Line cost</th></tr></thead><tbody>${(x.lines||[]).map(l=>`<tr><td>${esc(l.type)}</td><td>${esc(l.desc)}</td><td class="n">${esc(l.qty)}</td><td class="n">${gbp(l.cost)}</td><td class="n">${gbp(l.qty*l.cost)}</td></tr>`).join('')||'<tr><td colspan="5" class="sub">No lines.</td></tr>'}</tbody></table>
+  <div class="card scroll"><table class="stack"><thead><tr><th>Type</th><th>Description</th><th class="n">Qty</th><th class="n">Unit cost</th><th class="n">Unit price</th><th class="n">Line cost</th><th class="n">Line price</th></tr></thead><tbody>${(x.lines||[]).map(l=>{const us=unitSell(l,(+x.markup||0)/100);return `<tr><td>${esc(l.type)}</td><td>${esc(l.desc)}</td><td class="n">${esc(l.qty)}</td><td class="n">${gbp(l.cost)}</td><td class="n">${gbp(us)}</td><td class="n">${gbp(l.qty*l.cost)}</td><td class="n">${gbp(l.qty*us)}</td></tr>`}).join('')||'<tr><td colspan="7" class="sub">No lines.</td></tr>'}</tbody></table>
   ${x.notes?`<p style="white-space:pre-wrap;margin-top:12px">${esc(x.notes)}</p>`:''}</div>
   <div class="card" style="margin-top:20px">${(()=>{const ps=L('pos').filter(o=>o.quoteId===id&&!o.jobId&&o.status!=='Cancelled'),pt=sum(ps,poTot);return poBlock({quoteId:id},ps,ps.length&&pt>t.mat?`<span class="pill r">${gbp(pt)} raised vs ${gbp(t.mat)} quoted materials</span>`:'')})()}</div>
   <div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">Attachments</h2><button data-a="addAtt" data-id="q:${esc(id)}">Add files</button></div><div class="attbox" data-key="q:${esc(id)}"><p class="sub">Loading…</p></div></div>
@@ -941,7 +946,7 @@ function poForm(id,pre){
   const cur=o.jobId?'j:'+o.jobId:o.quoteId?'q:'+o.quoteId:'';
   const jobsO=L('jobs').filter(j=>j.status!=='Closed').sort(byNo),quotesO=L('quotes').filter(x=>!x.jobId&&x.status!=='Declined').sort(byNo);
   const suppliers=[...new Set(L('pos').map(x=>x.supplier).filter(Boolean))].sort();
-  const line=(l,i)=>`<div class="li po" data-i="${i}"><input class="ld" data-k="desc" value="${esc(l.desc)}" placeholder="Item / description" aria-label="Description"><input data-k="qty" type="number" step="any" inputmode="decimal" value="${esc(l.qty)}" aria-label="Quantity"><input data-k="cost" type="number" step="any" inputmode="decimal" value="${esc(l.cost)}" aria-label="Unit cost £"><button type="button" data-rm="${i}" aria-label="Remove line">×</button></div>`;
+  const line=(l,i)=>`<div class="li po" data-i="${i}"><label class="lf ld"><span class="ml">Description</span><input data-k="desc" value="${esc(l.desc)}" placeholder="Item / description" aria-label="Description"></label><label class="lf"><span class="ml">Qty</span><input data-k="qty" type="number" step="any" inputmode="decimal" value="${esc(l.qty)}" aria-label="Quantity"></label><label class="lf"><span class="ml">Unit cost £</span><input data-k="cost" type="number" step="any" inputmode="decimal" value="${esc(l.cost)}" aria-label="Unit cost £"></label><button type="button" data-rm="${i}" aria-label="Remove line">×</button></div>`;
   openModal(`<h2>${id?'Edit '+esc(o.no||'PO'):'New purchase order'}</h2><form id="pof"><div class="fg">
    <label>Supplier<input id="po_s" list="po_sl" value="${esc(o.supplier)}" required autocomplete="off"><datalist id="po_sl">${suppliers.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
    <label>Supplier email<input id="po_e" type="email" value="${esc(o.supplierEmail)}"></label>
@@ -951,7 +956,7 @@ function poForm(id,pre){
    <label>Status<select id="po_st">${PO_ST.map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}</select></label>
    <label>Supplier invoice / ref<input id="po_ref" value="${esc(o.supplierRef)}"></label>
    <label class="full">Deliver to<textarea id="po_dt" style="min-height:60px">${esc(o.deliverTo)}</textarea></label></div>
-   <h3 style="margin:20px 0 8px;font-size:14px">Items <span class="sub" style="font:400 13px Archivo,system-ui,sans-serif;text-transform:none">description · qty · unit cost £ (ex VAT)</span></h3><div id="po_lines"></div>
+   <h3 style="margin:20px 0 8px;font-size:14px">Items</h3><div class="li po lh" aria-hidden="true"><span>Description</span><span>Qty</span><span>Unit cost £ (ex VAT)</span><span></span></div><div id="po_lines"></div>
    <button type="button" id="po_add">+ Add item</button>
    <div class="fg" style="margin-top:14px"><label class="full">Notes for supplier<textarea id="po_n" style="min-height:60px">${esc(o.notes)}</textarea></label></div>
    <div class="tot" id="po_tot"></div>
@@ -964,7 +969,7 @@ function poForm(id,pre){
   const tot=()=>{read();$('#po_tot').innerHTML=`<span>PO total <b>${gbp(poTot(o))}</b></span>`};
   const draw=()=>{box.innerHTML=o.lines.map(line).join('');tot()};draw();
   $('#pof').addEventListener('input',tot);
-  $('#po_add').addEventListener('click',()=>{read();o.lines.push({desc:'',qty:1,cost:0});draw();box.lastElementChild.querySelector('.ld').focus()});
+  $('#po_add').addEventListener('click',()=>{read();o.lines.push({desc:'',qty:1,cost:0});draw();box.lastElementChild.querySelector('[data-k=desc]').focus()});
   box.addEventListener('click',e=>{const r=e.target.dataset.rm;if(r!=null){read();o.lines.splice(+r,1);draw()}});
   $('#po_l').addEventListener('change',e=>{const v=e.target.value,[k,lid]=v.split(':');if($('#po_dt').value.trim())return;const j=k==='j'&&S.jobs[lid],qq=k==='q'&&S.quotes[lid];$('#po_dt').value=j?(j.site||cust(j.customerId).address||''):qq?(qq.site||''):''});
   $('#pof').addEventListener('submit',async e=>{e.preventDefault();read();
@@ -1076,18 +1081,18 @@ function accountMenu(){
 /* quote editor */
 function quoteForm(id){
   if(!L('customers').length){custForm(null,()=>quoteForm(id));return}
-  const x=id?JSON.parse(JSON.stringify(S.quotes[id])):{status:'Draft',date:today(),markup:cfg().markup,lines:[{type:'Labour',desc:'',qty:8,cost:+(L('engineers')[0]?.rate||30)},{type:'Materials',desc:'',qty:1,cost:0}]};
+  const x=id?JSON.parse(JSON.stringify(S.quotes[id])):{status:'Draft',date:today(),markup:cfg().markup,lines:[{type:'Labour',desc:'',qty:8,cost:+(L('engineers')[0]?.rate||30),sell:+(L('engineers').find(e=>e.charge)?.charge||45)},{type:'Materials',desc:'',qty:1,cost:0}]};
   delete x.id;
-  const line=(l,i)=>`<div class="li" data-i="${i}"><select data-k="type" aria-label="Line type">${['Labour','Materials','Subcontractor','Other'].map(t=>`<option${t===l.type?' selected':''}>${t}</option>`).join('')}</select><input class="ld" data-k="desc" value="${esc(l.desc)}" placeholder="Description" aria-label="Description"><input data-k="qty" type="number" step="any" inputmode="decimal" value="${esc(l.qty)}" aria-label="Quantity"><input data-k="cost" type="number" step="any" inputmode="decimal" value="${esc(l.cost)}" aria-label="Unit cost £"><button type="button" data-rm="${i}" aria-label="Remove line">×</button></div>`;
+  const line=(l,i)=>`<div class="li" data-i="${i}"><label class="lf"><span class="ml">Type</span><select data-k="type" aria-label="Line type">${['Labour','Materials','Subcontractor','Other'].map(t=>`<option${t===l.type?' selected':''}>${t}</option>`).join('')}</select></label><label class="lf ld"><span class="ml">Description</span><input data-k="desc" value="${esc(l.desc)}" placeholder="Description" aria-label="Description"></label><label class="lf"><span class="ml">Qty</span><input data-k="qty" type="number" step="any" inputmode="decimal" value="${esc(l.qty)}" aria-label="Quantity"></label><label class="lf"><span class="ml">Cost £</span><input data-k="cost" type="number" step="any" inputmode="decimal" value="${esc(l.cost)}" aria-label="Unit cost £" title="Cost to DBW per unit"></label><label class="lf"><span class="ml">Charge £</span><input data-k="sell" type="number" step="any" inputmode="decimal" value="${l.type==='Labour'?esc(l.sell??''):''}" aria-label="Charge-out £ per unit" title="${l.type==='Labour'?'Charge-out rate per unit':'Cost plus markup'}"${l.type==='Labour'?'':' disabled'}></label><button type="button" data-rm="${i}" aria-label="Remove line">×</button></div>`;
   openModal(`<h2>${id?'Edit '+esc(x.no):'New quote'}</h2><form id="qf"><div class="fg">
    <label class="full">Quote title<input id="q_title" value="${esc(x.title)}" required></label>
    <label>Customer<select id="q_cust">${custOpts().map(([a,b])=>`<option value="${esc(a)}"${a===x.customerId?' selected':''}>${esc(b)}</option>`).join('')}</select></label>
    <label>Site address<input id="q_site" value="${esc(x.site)}"></label>
    <label>Date<input id="q_date" type="date" value="${esc(x.date)}"></label>
    <label>Status<select id="q_st">${Q_ST.map(s=>`<option${s===x.status?' selected':''}>${s}</option>`).join('')}</select></label></div>
-   <h3 style="margin:20px 0 8px;font-size:14px">Lines <span class="sub" style="font:400 13px Archivo,system-ui,sans-serif;text-transform:none">type · description · qty · unit cost £</span></h3><div id="lines"></div>
+   <h3 style="margin:20px 0 8px;font-size:14px">Lines</h3><div class="li lh" aria-hidden="true"><span>Type</span><span>Description</span><span>Qty</span><span>Cost £</span><span>Charge £</span><span></span></div><div id="lines"></div>
    <button type="button" id="addl">+ Add line</button>
-   <div class="fg" style="margin-top:14px"><label>Markup %<input id="q_mk" type="number" step="any" inputmode="decimal" value="${esc(x.markup)}"></label><label>Fixed price (£)<input id="q_pr" type="number" step="any" inputmode="decimal" value="${x.price?esc(x.price):''}" placeholder="Optional"></label>
+   <div class="fg" style="margin-top:14px"><label>Markup % (materials &amp; other)<input id="q_mk" type="number" step="any" inputmode="decimal" value="${esc(x.markup)}"></label><label>Fixed price (£)<input id="q_pr" type="number" step="any" inputmode="decimal" value="${x.price?esc(x.price):''}" placeholder="Optional"></label>
    <label class="full">Notes / scope for customer<textarea id="q_notes">${esc(x.notes)}</textarea></label></div>
    <div class="tot" id="qtot"></div>
    <h3 style="margin:22px 0 8px;font-size:14px">Attachments</h3>
@@ -1095,11 +1100,15 @@ function quoteForm(id){
    <div class="prog" hidden id="q_p"><i></i></div><div class="err" id="ferr"></div>
    <div class="acts">${id?'<button type="button" class="d sp" id="qdel">Delete</button>':''}<button type="button" data-a="close">Cancel</button><button class="p" type="submit">Save quote</button></div></form>`,true);
   const box=$('#lines');watchFiles('q_att');const ab=$('#qf .attbox');if(ab)fillAtt(ab);
-  const read=()=>{x.lines=[...box.querySelectorAll('.li')].map(r=>({type:r.querySelector('[data-k=type]').value,desc:r.querySelector('[data-k=desc]').value.trim(),qty:+r.querySelector('[data-k=qty]').value||0,cost:+r.querySelector('[data-k=cost]').value||0}));x.markup=+$('#q_mk').value||0;x.price=+$('#q_pr').value||0};
-  const tot=()=>{read();const t=quoteTot(x);$('#qtot').innerHTML=`<span>Cost <b>${gbp(t.cost)}</b></span><span>Price <b>${gbp(t.sell)}</b></span><span>Profit <b>${gbp(t.profit)}</b></span><span>Margin <b class="mg ${mgClass(t.margin)}">${pct(t.margin)}</b></span>`};
+  const read=()=>{x.markup=+$('#q_mk').value||0;x.price=+$('#q_pr').value||0;const m=x.markup/100;
+    x.lines=[...box.querySelectorAll('.li')].map(r=>{const t=r.querySelector('[data-k=type]').value,s=r.querySelector('[data-k=sell]'),o={type:t,desc:r.querySelector('[data-k=desc]').value.trim(),qty:+r.querySelector('[data-k=qty]').value||0,cost:+r.querySelector('[data-k=cost]').value||0};
+      if(t==='Labour'){if(s.disabled){s.disabled=false;s.value=+(L('engineers').find(e=>e.charge)?.charge||(o.cost*(1+m)).toFixed(2));s.title='Charge-out rate per unit'}o.sell=s.value===''?null:+s.value}
+      else{s.disabled=true;s.title='Cost plus markup';s.value=(o.cost*(1+m)).toFixed(2)}
+      return o})};
+  const tot=()=>{read();const t=quoteTot(x);$('#qtot').innerHTML=`<span>Cost <b>${gbp(t.cost)}</b></span><span>Price <b>${gbp(t.sell)}</b></span>${x.price>0&&Math.abs(t.listed-t.sell)>.005?`<span>Lines total <b>${gbp(t.listed)}</b></span>`:''}<span>Profit <b>${gbp(t.profit)}</b></span><span>Margin <b class="mg ${mgClass(t.margin)}">${pct(t.margin)}</b></span>`};
   const draw=()=>{box.innerHTML=x.lines.map(line).join('');tot()};draw();
   $('#qf').addEventListener('input',tot);
-  $('#addl').addEventListener('click',()=>{read();x.lines.push({type:'Materials',desc:'',qty:1,cost:0});draw();box.lastElementChild.querySelector('.ld').focus()});
+  $('#addl').addEventListener('click',()=>{read();x.lines.push({type:'Materials',desc:'',qty:1,cost:0});draw();box.lastElementChild.querySelector('[data-k=desc]').focus()});
   box.addEventListener('click',e=>{const r=e.target.dataset.rm;if(r!=null){read();x.lines.splice(+r,1);draw()}});
   $('#qf').addEventListener('submit',async e=>{e.preventDefault();read();
     Object.assign(x,{title:$('#q_title').value.trim(),customerId:$('#q_cust').value,site:$('#q_site').value.trim(),date:$('#q_date').value,status:$('#q_st').value,notes:$('#q_notes').value});

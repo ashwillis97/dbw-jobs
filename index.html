@@ -246,7 +246,7 @@ const tbl=c=>TBL[c]||c;
 const FIELDS={
  customers:['name','contact','phone','email','address','notes','sample'],
  engineers:['name','role','rate','charge','active','sample'],
- jobs:['no','title','customerId','site','status','order','due','sale','estMat','estLab','desc','team','quoteId','created','sample'],
+ jobs:['no','title','customerId','site','status','order','due','sale','estMat','estLab','desc','team','quoteId','created','sample','workSummary'],
  quotes:['no','title','customerId','site','date','status','markup','price','lines','notes','jobId','sample'],
  visits:['jobId','engineerId','date','start','end','notes','report','reportAt','sample'],
  timesheets:['jobId','engineerId','date','hours','rate','notes','sample'],
@@ -457,7 +457,7 @@ function vJob(id){
      <tr><td><b>Total cost</b></td><td class="n"><b>${gbp(f.est)}</b></td><td class="n"><b>${gbp(f.cost)}</b></td></tr>
      <tr><td>Profit</td><td class="n">${gbp(f.estProfit)}</td><td class="n">${gbp(f.profit)}</td></tr>
      <tr><td>Margin</td><td class="n mg ${mgClass(f.estMargin)}">${pct(f.estMargin)}</td><td class="n mg ${mgClass(f.margin)}">${pct(f.margin)}</td></tr></tbody></table>
-     ${f.est&&f.cost>f.est?`<p class="over">Over estimate by ${gbp(f.cost-f.est)}</p>`:''}</div></div>`,
+     ${f.est&&f.cost>f.est?`<p class="over">Over estimate by ${gbp(f.cost-f.est)}</p>`:''}</div></div>${commentsCard(j,false)}`,
    visits:sec('Visits','newVisit',L('visits').filter(v=>v.jobId===id).sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start)),['Date','Engineer','Time','Notes'],v=>[fd(v.date),esc(eng(v.engineerId).name),esc((v.start||'')+(v.end?'–'+v.end:'')),esc(v.notes)+(v.report?`<div class="vrep">${esc(v.report)}</div>`:'')],'visits'),
    signoff:soTab(id),
    history:`<h2 style="margin-bottom:12px">History</h2>${histBox(id,j.quoteId)}`,
@@ -502,6 +502,9 @@ function vJobsEng(){
   const t=a=>`<div class="scroll"><table class="stack"><thead><tr><th>Job</th><th>Customer</th><th>Status</th><th>Next visit</th></tr></thead><tbody>${a.map(j=>{const nv=nextVisit(j);return `<tr class="go" data-a="job" data-id="${esc(j.id)}"><td><span class="no">${esc(j.no)}</span><div class="sub">${esc(j.title)}</div></td><td>${esc(j.cName||'')}<div class="sub">${esc(j.site)}</div></td><td>${pill(j.status)}</td><td>${nv?fd(nv.date)+' '+esc(nv.start||''):'<span class="sub">None booked</span>'}</td></tr>`}).join('')}</tbody></table></div>`;
   return `<div class="card"><h2>Open</h2>${open.length?t(open):'<p class="sub">No open jobs.</p>'}</div>${done.length?`<div class="card" style="margin-top:20px"><h2>Finished</h2>${t(done)}</div>`:''}`;
 }
+function commentsCard(j,locked){
+  return `<div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">Overall job comments</h2></div><p class="sub" style="margin:-4px 0 10px">A summary of the whole job. This goes on the job sheet.</p>${locked?`<p style="white-space:pre-wrap;margin:0">${esc(j.workSummary||'No comments.')}</p>`:`<textarea id="wsum" data-job="${esc(j.id)}" style="width:100%;min-height:110px;font:inherit;font-size:16px;padding:9px 10px;border:2px solid var(--line);border-radius:0;resize:vertical;box-sizing:border-box">${esc(j.workSummary||'')}</textarea><div style="display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:10px"><span class="sub" id="wsum_m"></span><button class="p" data-a="saveSummary" data-id="${esc(j.id)}">Save comments</button></div>`}</div>`;
+}
 function vJobEng(id){
   const j=S.jobs[id];if(!j)return `<button class="back" data-a="back">‹ My jobs</button><p class="sub">This job isn’t assigned to you any more.</p>`;
   const c=custOf(j),vs=L('visits').filter(v=>v.jobId===id).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
@@ -521,6 +524,7 @@ function vJobEng(id){
    ${j.due?`<tr><td class="sub">Target date</td><td>${fd(j.due)}</td></tr>`:''}
    <tr><td class="sub">Team</td><td>${teamOf(j).map(e=>esc(eng(e).name)).join(', ')}</td></tr></tbody></table></div>
    <div class="card"><h2>Scope of work</h2><p style="white-space:pre-wrap;margin:0">${esc(j.desc||'No description yet.')}</p></div></div>
+  ${commentsCard(j,['Complete','Invoiced','Closed'].includes(j.status))}
   <div class="card" style="margin-top:20px"><h2>Documents</h2><div class="attbox" data-key="j:${esc(id)}"><p class="sub">Loading…</p></div></div>
   <div class="card" style="margin-top:20px"><h2>Visits</h2>${vs.length?`<table><tbody>${vs.map(v=>`<tr><td>${fd(v.date)}<div class="sub">${esc(v.start||'')}${v.end?'–'+esc(v.end):''}</div></td><td>${esc(eng(v.engineerId).name)}${v.engineerId===me?' <span class="sub">(you)</span>':''}${v.notes?`<div class="sub">${esc(v.notes)}</div>`:''}${v.report?`<div class="vrep">${esc(v.report)}</div>`:''}</td><td class="n">${v.engineerId===me?`<button data-a="vreport" data-id="${esc(v.id)}">${v.report?'Edit notes':'Notes &amp; photos'}</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">No visits booked for you on this job.</p>'}</div>
   <div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">Photos</h2><button data-a="jphotos" data-id="${esc(id)}">Add photos</button></div><div id="jph" data-job="${esc(id)}"><p class="sub">Loading photos…</p></div></div>
@@ -811,7 +815,7 @@ async function signoff(jid){
   ${missing.length?`<p class="pill w" style="margin-top:6px">${missing.length} of your visits have no notes yet</p>`:''}
   <h3>Visits</h3>${vs.length?vs.map(v=>`<div class="vis2"><b>${fd(v.date)}</b> <span class="sub">${esc(v.start_time||'')}${v.end_time?'–'+esc(v.end_time):''} · ${esc(v.engineer_name||'Unassigned')}</span>${v.report?`<div class="vrep">${esc(v.report)}</div>`:'<div class="sub">No notes</div>'}${photoGrid(ps.filter(p=>p.visitId===v.id),false).replace('<p class="sub">No photos yet.</p>','')}</div>`).join(''):'<p class="sub">No visits recorded.</p>'}
   ${ps.some(p=>!p.visitId)?`<h3>Other photos</h3>${photoGrid(ps.filter(p=>!p.visitId),false)}`:''}
-  <form id="sof"><div class="fg" style="margin-top:16px"><label class="full">Completion notes<textarea id="so_s" >${esc(vs.map(v=>v.report).filter(Boolean).join('\n\n'))}</textarea></label></div>
+  <form id="sof"><div class="fg" style="margin-top:16px"><label class="full">Overall job comments (goes on the job sheet)<textarea id="so_s" >${esc(S.jobs[jid]?.workSummary||vs.map(v=>v.report).filter(Boolean).join('\n\n'))}</textarea></label></div>
   <h3>Customer sign-off</h3>
   <div class="fg"><label class="full">Customer name<input id="so_cn" autocomplete="off" value="${esc(c.contact||'')}"></label></div>
   <div id="so_cw" style="margin-top:10px">${sigHTML('so_c','Customer')}</div>
@@ -871,7 +875,7 @@ async function vSheet(jid,b){
     <div class="grid2"><div><h2 style="margin-top:0">Customer</h2><b>${esc(c.name)}</b>${c.contact?`<div>${esc(c.contact)}</div>`:''}<div class="sub">${esc(office?cust(j.customerId).address||'':c.address||'')}</div></div>
      <div><h2 style="margin-top:0">Job</h2><b>${esc(j.title)}</b><div>${esc(j.site||'')}</div>${j.order?`<div class="sub">Order no. ${esc(j.order)}</div>`:''}${so?`<div class="sub">Completed ${fd(ymd(new Date(so.signed_at)))}</div>`:''}</div></div>
     ${j.desc?`<h2>Scope of work</h2><p style="white-space:pre-wrap;margin:0">${esc(j.desc)}</p>`:''}
-     ${(()=>{const days=[...new Set(vs.map(v=>v.date))].sort(),eng=[...new Set(vs.map(v=>v.engineer_name).filter(Boolean))];const work=so?.summary||vs.map(v=>v.report).filter(Boolean).join('\n\n');return `${days.length?`<h2>Attendance</h2><p style="margin:0">${days.length} visit${days.length===1?'':'s'}: ${days.map(d=>pd(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})).join(', ')} ${pd(days[0]).getFullYear()}${eng.length?` · ${eng.map(esc).join(', ')}`:''}</p>`:''}<h2>Work carried out</h2>${work?`<p style="white-space:pre-wrap;margin:0">${esc(work)}</p>`:'<p class="sub" style="margin:0">No notes recorded.</p>'}`})()}
+     ${(()=>{const days=[...new Set(vs.map(v=>v.date))].sort(),eng=[...new Set(vs.map(v=>v.engineer_name).filter(Boolean))];const work=so?.summary||j.workSummary||vs.map(v=>v.report).filter(Boolean).join('\n\n');return `${days.length?`<h2>Attendance</h2><p style="margin:0">${days.length} visit${days.length===1?'':'s'}: ${days.map(d=>pd(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})).join(', ')} ${pd(days[0]).getFullYear()}${eng.length?` · ${eng.map(esc).join(', ')}`:''}</p>`:''}<h2>Work carried out</h2>${work?`<p style="white-space:pre-wrap;margin:0">${esc(work)}</p>`:'<p class="sub" style="margin:0">No notes recorded.</p>'}`})()}
     <h2>Sign-off</h2>${so?`<div class="grid2"><div class="sgn"><div class="sub">Customer</div>${so.customer_unavailable?`<p><b>Not available to sign</b><br><span class="sub">${esc(so.unavailable_reason||'')}</span></p>`:img(so.customer_signature)+`<b>${esc(so.customer_name||'')}</b>`}<div class="sub">${fd(ymd(new Date(so.signed_at)))}</div></div>
      <div class="sgn"><div class="sub">Engineer</div>${img(so.engineer_signature)}<b>${esc(so.engineer_name||'')}</b><div class="sub">${fd(ymd(new Date(so.signed_at)))}</div></div></div>`:'<p class="sub">Awaiting sign-off on site.</p>'}
      ${ps.length?`<h2>Photographic evidence</h2>${photoGrid(ps,false)}`:''}
@@ -1290,6 +1294,9 @@ document.addEventListener('click',async e=>{
    markSent:async()=>{el.disabled=true;const r=await sb.from('signoffs').update({sent_at:new Date().toISOString()}).eq('id',id).select(SO_COLS).single();if(r.error){note(friendly(r.error));el.disabled=false;return}const a=toApp('signoffs',r.data);S.signoffs[a.id]=a;el.textContent='Sent '+fdt(a.sentAt)},
    account:accountMenu, signout:async()=>{closeModal();await sb.auth.signOut()},
    newLogin:loginForm, pwLogin:()=>pwForm(id), rmLogin:()=>rmForm(id),
+   saveSummary:async()=>{const t=$('#wsum').value.trim(),m=$('#wsum_m');el.disabled=true;
+     const r=office?await sb.from('jobs').update({work_summary:t||null}).eq('id',id):await sb.rpc('engineer_set_summary',{p_job:id,p_text:t});
+     el.disabled=false;if(r.error){m.textContent=friendly(r.error);return}S.jobs[id].workSummary=t;m.textContent='Saved'},
    engStatus:async()=>{const[jid,st]=id.split('|');el.disabled=true;const r=await sb.rpc('engineer_set_status',{p_job:jid,p_status:st});if(r.error){note(friendly(r.error));el.disabled=false;return}S.jobs[jid].status=st;refresh()},
    newVisit:()=>visitForm(null,ctxJob), newTime:()=>timeForm(null,id&&!office?{jobId:id}:ctxJob), newCost:()=>costForm(null,ctxJob), newInv:()=>invForm(null,ctxJob),
    cellVisit:()=>{if(e.target.closest('.vis'))return;const[en,d]=id.split('|');visitForm(null,{engineerId:en,date:d})},
@@ -1317,7 +1324,7 @@ async function loadAll(){
 async function loadEngJobs(){
   const [jr,nr]=await Promise.all([sb.rpc('engineer_jobs'),sb.rpc('staff_names')]);
   if(jr.error)throw jr.error;
-  S.jobs={};jr.data.forEach(r=>{S.jobs[r.id]={id:r.id,no:r.no,title:r.title,status:r.status,site:r.site||'',desc:r.description||'',due:r.due||'',order:r.order_no||'',team:r.team||[],cName:r.customer_name,cContact:r.customer_contact,cPhone:r.customer_phone,cAddress:r.customer_address}});
+  S.jobs={};jr.data.forEach(r=>{S.jobs[r.id]={id:r.id,no:r.no,title:r.title,status:r.status,site:r.site||'',desc:r.description||'',due:r.due||'',order:r.order_no||'',team:r.team||[],cName:r.customer_name,cContact:r.customer_contact,cPhone:r.customer_phone,cAddress:r.customer_address,workSummary:r.work_summary||''}});
   S.engineers={};(nr.data||[]).forEach(e=>{S.engineers[e.id]={id:e.id,name:e.name}});
 }
 function listen(){

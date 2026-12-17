@@ -26,6 +26,10 @@ Job management for DBW Contracting Ltd: quotes, jobs with live job costing, engi
 - POs linked to a job count as job costs (except Cancelled), reducing profit and margin. POs raised on a quote move to the job when the quote is accepted.
 - Branded PO document to save as PDF and email to the supplier; receipts and supplier invoices can be attached (never visible to engineers).
 
+## Bills received
+
+Invoices has two tabs: Sales invoices (sent to customers) and Bills received (from subcontractors and suppliers). A bill records who it's from, their invoice number, type, job, optional PO, dates, amount + VAT, Unpaid/Paid, notes and a copy of their invoice. Bills count as job costs; a bill against a PO replaces that PO's estimate so nothing is counted twice. Office only.
+
 ## Numbering
 - Jobs: `DBW-0001`, POs: `DBW/PO-0001` (prefixes in Settings → Company & defaults, stored in `settings.job_prefix` / `po_prefix`). Quotes `Q-0001`, invoices `INV-0001`.
 

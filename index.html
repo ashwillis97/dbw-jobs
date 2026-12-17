@@ -167,7 +167,7 @@ a.no{border-bottom:2px solid var(--gold)}
 .sheet .ft{padding:12px 24px;background:#f1f2f3;font-size:12px;color:#555e69}
 .sheet .vrep{background:#f1f2f3}
 .sheetbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
-body.pdfmode .sheet{border:0;max-width:860px;color:#17212d;background:#fff}body.pdfmode .sheet .ph{grid-template-columns:repeat(4,1fr)}
+.sheet.pdfcopy{border:0;max-width:none;width:100%;margin:0;color:#17212d;background:#fff}.sheet.pdfcopy .grid2{grid-template-columns:1fr 1fr}.sheet.pdfcopy .ph{grid-template-columns:repeat(4,1fr)}.sheet.pdfcopy .sh h1{color:#fff}
 @page{margin:0}
 @media print{header,nav,#note,.noprint,.sheetbar,.back,.pb{display:none!important}body{background:#fff;padding:0!important}main{padding:10mm!important;max-width:none}.sheet{border:0;max-width:none}.sheet .ph{grid-template-columns:repeat(4,1fr)}.ph a,.ph div,.sgn,tr{break-inside:avoid}.sheet .sh,.sheet .ft{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}}
 </style>
@@ -227,7 +227,7 @@ const sum=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0);
 const PLATFORM='OneYard';
 const SB_URL='https://ddgvtrpaokslykneceat.supabase.co', SB_KEY='sb_publishable_TYJRr2cpGLHpjvrfatGmzw_hOq0SKEU';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const COLS=['customers','engineers','quotes','jobs','visits','timesheets','costs','invoices','config','profiles','signoffs','pos'];
+const COLS=['customers','engineers','quotes','jobs','visits','timesheets','costs','invoices','config','profiles','signoffs','pos','bills'];
 const S={};COLS.forEach(c=>S[c]={});
 const L=c=>Object.values(S[c]);
 const cfg=()=>Object.assign({markup:25,vat:20,terms:30,labourCost:22,company:'DBW Contracting Ltd'},S.config.main||{});
@@ -249,6 +249,7 @@ const FIELDS={
  config:['company','address','markup','vat','terms','jobPrefix','poPrefix','labourCost'],
  profiles:['email','name','role','engineerId'],
  pos:['no','supplier','supplierEmail','supplierRef','jobId','quoteId','date','requiredBy','deliverTo','status','lines','notes','sentAt','sample'],
+ bills:['supplier','supplierRef','kind','jobId','poId','date','dueDate','net','vat','status','paidDate','notes','sample'],
  signoffs:['jobId','summary','customerName','customerUnavailable','unavailableReason','engineerName','signedAt','sentAt']};
 const SO_COLS='id,job_id,summary,customer_name,customer_unavailable,unavailable_reason,engineer_name,signed_at,sent_at';
 const SPECIAL={desc:'description',order:'order_no',start:'start_time',end:'end_time'};
@@ -257,7 +258,7 @@ const toCol=(c,k)=>(ROLEMAP[c]&&ROLEMAP[c][k])||SPECIAL[k]||k.replace(/[A-Z]/g,m
 const KEEPDEF=new Set(['no','date','created','status','kind','sale','estMat','estLab','markup','price','lines','team','hours','rate','amount','net','vat','terms','charge','active','sample','company']);
 function toDb(c,o){const r={};for(const k of FIELDS[c]){if(!(k in o))continue;let v=o[k];if(v===''||v===undefined)v=null;if(v==null&&KEEPDEF.has(k))continue;r[toCol(c,k)]=v}return r}
 function toApp(c,row){const r={id:c==='profiles'?row.user_id:row.id};for(const k of FIELDS[c]){const col=toCol(c,k);if(col in row)r[k]=row[col]}
-  for(const k of ['date','due','created','paidDate','requiredBy'])if(r[k]==null&&k in r)r[k]='';
+  for(const k of ['date','due','created','paidDate','requiredBy','dueDate'])if(r[k]==null&&k in r)r[k]='';
   for(const k of ['sale','estMat','estLab','rate','charge','markup','price','hours','amount','net','vat','terms'])if(k in r)r[k]=+r[k]||0;
   for(const k of ['supplierEmail','supplierRef','deliverTo','report','summary','start','end','site','notes','desc','contact','phone','email','address','supplier','ref','order','title'])if(k in r&&r[k]==null)r[k]='';
   if('engineerId' in r&&r.engineerId==null)r.engineerId='';
@@ -302,19 +303,21 @@ function fin(j){
   const labour=sum(ts,t=>t.hours*t.rate), hours=sum(ts,t=>t.hours);
   const materials=sum(cs.filter(c=>c.kind!=='Subcontractor'&&c.kind!=='Other'),c=>c.amount);
   const sub=sum(cs.filter(c=>c.kind==='Subcontractor'),c=>c.amount), other=sum(cs.filter(c=>c.kind==='Other'),c=>c.amount);
-  const pos=L('pos').filter(o=>o.jobId===j.id&&o.status!=='Cancelled'), poTotal=sum(pos,poTot);
-  const sale=+j.sale||0, cost=labour+materials+sub+other+poTotal, profit=sale-cost;
+  const pos=L('pos').filter(o=>o.jobId===j.id&&o.status!=='Cancelled'), poTotal=sum(pos,poCost);
+  const bills=L('bills').filter(x=>x.jobId===j.id), billsOnly=sum(bills.filter(x=>!pos.some(o=>o.id===x.poId)),x=>x.net);
+  const sale=+j.sale||0, cost=labour+materials+sub+other+poTotal+billsOnly, profit=sale-cost;
   const est=(+j.estMat||0)+(+j.estLab||0);
   const invoiced=sum(inv,i=>i.net), paid=sum(inv.filter(i=>i.status==='Paid'),i=>i.net);
-  return {labour,hours,materials,sub,other,cost,sale,profit,margin:sale?profit/sale:NaN,est,estProfit:sale-est,estMargin:sale?(sale-est)/sale:NaN,invoiced,paid,ts,cs,inv,pos,poTotal,matAll:materials+sub+other+poTotal};
+  return {labour,hours,materials,sub,other,cost,sale,profit,margin:sale?profit/sale:NaN,est,estProfit:sale-est,estMargin:sale?(sale-est)/sale:NaN,invoiced,paid,ts,cs,inv,pos,poTotal,bills,billsOnly,matAll:materials+sub+other+poTotal+billsOnly};
 }
+const poCost=o=>{const bs=L('bills').filter(x=>x.poId===o.id);return bs.length?sum(bs,x=>x.net):poTot(o)};
 const poTot=o=>sum(o.lines||[],l=>(+l.qty||0)*(+l.cost||0));
 const PO_ST=['Draft','Sent','Received','Invoiced','Cancelled'];
 const mgClass=m=>!isFinite(m)?'':m>=.25?'g':m>=.1?'w':'r';
 const JOB_ST=['Pending','Scheduled','In progress','On hold','Complete','Invoiced','Closed'];
 const Q_ST=['Draft','Sent','Accepted','Declined'];
 const INV_ST=['Draft','Sent','Paid'];
-const stCls={Received:'g',Cancelled:'m',Office:'',Engineer:'m',Pending:'m',Scheduled:'',['In progress']:'w',['On hold']:'r',Complete:'g',Invoiced:'g',Closed:'m',Draft:'m',Sent:'',Accepted:'g',Declined:'r',Paid:'g',Overdue:'r'};
+const stCls={Unpaid:'w',Received:'g',Cancelled:'m',Office:'',Engineer:'m',Pending:'m',Scheduled:'',['In progress']:'w',['On hold']:'r',Complete:'g',Invoiced:'g',Closed:'m',Draft:'m',Sent:'',Accepted:'g',Declined:'r',Paid:'g',Overdue:'r'};
 const pill=s=>`<span class="pill ${stCls[s]??''}">${esc(s)}</span>`;
 const invDue=i=>addDays(i.date||today(),+i.terms||cfg().terms);
 const invSt=i=>i.status!=='Paid'&&i.status!=='Draft'&&invDue(i)<today()?'Overdue':i.status;
@@ -330,7 +333,7 @@ const IC={
  more:'<path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/>'};
 const OFFICE_VIEWS=[['dashboard','Dashboard'],['jobs','Jobs'],['quotes','Quotes'],['schedule','Schedule'],['timesheets','Timesheets'],['invoices','Invoices'],['pos','POs'],['customers','Customers'],['settings','Settings']];
 const ENG_VIEWS=[['dashboard','Today'],['jobs','My jobs'],['schedule','Schedule'],['timesheets','Timesheets']];
-let VIEWS=OFFICE_VIEWS,poFlt='open';
+let VIEWS=OFFICE_VIEWS,poFlt='open',invTab='sales';
 let view='dashboard',detail=null,jobTab='overview',q='',flt='all',wk=monday(today()),tsWk=monday(today());
 function monday(s){const d=pd(s);const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return ymd(d)}
 function drawNav(){
@@ -364,7 +367,7 @@ function render(){drawNav();drawMe();
    quotes:`<div class="vh"><h1>Quotes</h1><input id="q" type="search" placeholder="Search quotes…" aria-label="Search quotes"><button class="p" data-a="newQuote">New quote</button></div>`,
    schedule:`<div class="vh"><h1>Schedule</h1><button data-a="wk" data-id="-7" aria-label="Previous week">‹</button><button data-a="wk" data-id="0">This week</button><button data-a="wk" data-id="7" aria-label="Next week">›</button><button class="p" data-a="newVisit">Book visit</button></div>`,
    timesheets:`<div class="vh"><h1>Timesheets</h1><button data-a="tsw" data-id="-7" aria-label="Previous week">‹</button><button data-a="tsw" data-id="0">This week</button><button data-a="tsw" data-id="7" aria-label="Next week">›</button><button class="p" data-a="newTime">Log time</button></div>`,
-   invoices:`<div class="vh"><h1>Invoices</h1><input id="q" type="search" placeholder="Search invoices…" aria-label="Search invoices"><button class="p" data-a="newInv">New invoice</button></div>`,
+   invoices:`<div class="vh"><h1>Invoices</h1><input id="q" type="search" placeholder="${invTab==='bills'?'Search bills, suppliers…':'Search invoices…'}" aria-label="Search">${invTab==='bills'?'<button class="p" data-a="newBill">Add bill</button>':'<button class="p" data-a="newInv">New invoice</button>'}</div><div class="tabs" style="margin:-6px 0 18px"><button class="${invTab!=='bills'?'on':''}" data-a="invtab" data-id="sales">Sales invoices</button><button class="${invTab==='bills'?'on':''}" data-a="invtab" data-id="bills">Bills received</button></div>`,
    customers:`<div class="vh"><h1>Customers</h1><input id="q" type="search" placeholder="Search customers…" aria-label="Search customers"><button class="p" data-a="newCust">Add customer</button></div>`,
    settings:`<div class="vh"><h1>Settings</h1></div>`};
   if(!office)Object.assign(H,{
@@ -454,14 +457,14 @@ function vJob(id){
    history:`<h2 style="margin-bottom:12px">History</h2>${histBox(id,j.quoteId)}`,
    files:`<div class="sec"><h2 style="margin:0">Attachments</h2><button class="p" data-a="addAtt" data-id="j:${esc(id)}">Add files</button></div><div class="attbox" data-key="j:${esc(id)}"><p class="sub">Loading…</p></div>`,
    time:labBy(f)+sec('Labour','newTime',f.ts.sort((a,b)=>b.date.localeCompare(a.date)),['Date','Engineer','Hours','Cost','Notes'],t=>[fd(t.date),esc(eng(t.engineerId).name),`<span class="n">${(+t.hours).toFixed(2)}</span>`,gbp(t.hours*t.rate),esc(t.notes)],'timesheets',`${f.hours.toFixed(2)} hrs · ${gbp(f.labour)}`),
-   costs:poBlock({jobId:id},f.pos,'')+sec('Other materials & costs','newCost',f.cs.sort((a,b)=>b.date.localeCompare(a.date)),['Date','Type','Supplier','Description','Amount'],x=>[fd(x.date),esc(x.kind),esc(x.supplier),esc(x.desc)+(x.ref?`<div class="sub">Ref ${esc(x.ref)}</div>`:''),gbp(x.amount)],'costs',gbp(f.materials+f.sub+f.other)),
+   costs:poBlock({jobId:id},f.pos,'')+billBlock(id,f.bills)+sec('Other materials & costs','newCost',f.cs.sort((a,b)=>b.date.localeCompare(a.date)),['Date','Type','Supplier','Description','Amount'],x=>[fd(x.date),esc(x.kind),esc(x.supplier),esc(x.desc)+(x.ref?`<div class="sub">Ref ${esc(x.ref)}</div>`:''),gbp(x.amount)],'costs',gbp(f.materials+f.sub+f.other)),
    invoices:sec('Invoices','newInv',f.inv.sort(byNo),['Invoice','Date','Status','Net','Gross'],i=>[`<span class="no">${esc(i.no)}</span>`,fd(i.date),pill(invSt(i)),gbp(i.net),gbp(i.net*(1+i.vat/100))],'invoices',`${gbp(f.invoiced)} of ${gbp(f.sale)} invoiced`)
   };
   if(!T[jobTab])jobTab='overview';
   return `<button class="back" data-a="back">‹ Jobs</button>
   <div class="jh"><div><span class="no" style="font-size:14px;color:var(--gold)">${esc(j.no)}</span> ${pill(j.status)}<h1>${esc(j.title||'Untitled job')}</h1><div class="sub">${esc(c.name)}${j.site?' · '+esc(j.site):''}</div></div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><select id="jst" data-id="${esc(id)}" aria-label="Job status" class="jsel">${JOB_ST.map(s=>`<option${s===j.status?' selected':''}>${s}</option>`).join('')}</select><button data-a="editJob" data-id="${esc(id)}">Edit</button></div></div>
-  <div class="cost"><div><span>Sale price</span><b>${gbp(f.sale)}</b><em>${gbp(f.invoiced)} invoiced</em></div><div><span>Materials &amp; POs</span><b>${gbp(f.matAll)}</b><em>${f.cs.length+f.pos.length} item${f.cs.length+f.pos.length===1?'':'s'}</em></div><div><span>Labour</span><b>${gbp(f.labour)}</b><em>${f.hours.toFixed(1)} hrs</em></div><div><span>Profit</span><b>${gbp(f.profit)}</b><em>&nbsp;</em></div><div><span>Margin</span><b class="mg ${mgClass(f.margin)}">${f.sale?pct(f.margin):'–'}</b><em>&nbsp;</em></div></div>
+  <div class="cost"><div><span>Sale price</span><b>${gbp(f.sale)}</b><em>${gbp(f.invoiced)} invoiced</em></div><div><span>Materials &amp; POs</span><b>${gbp(f.matAll)}</b><em>${f.cs.length+f.pos.length+f.bills.length} item${f.cs.length+f.pos.length+f.bills.length===1?'':'s'}</em></div><div><span>Labour</span><b>${gbp(f.labour)}</b><em>${f.hours.toFixed(1)} hrs</em></div><div><span>Profit</span><b>${gbp(f.profit)}</b><em>&nbsp;</em></div><div><span>Margin</span><b class="mg ${mgClass(f.margin)}">${f.sale?pct(f.margin):'–'}</b><em>&nbsp;</em></div></div>
   <div class="tabs">${[['overview','Overview'],['visits','Visits'],['time','Labour'],['costs','Materials & POs'],['invoices','Invoices'],['files','Attachments'],['signoff','Job sheet'],['history','History']].map(([k,t])=>`<button class="${k===jobTab?'on':''}" data-a="jtab" data-id="${k}">${t}</button>`).join('')}</div>
   <div class="card">${T[jobTab]}</div>`;
 }
@@ -568,6 +571,7 @@ function vTime(){
 
 /* invoices */
 function vInv(){
+  if(invTab==='bills')return vBills();
   let is=L('invoices');if(q)is=is.filter(i=>[i.no,jobLabel(S.jobs[i.jobId]),i.desc].join(' ').toLowerCase().includes(q));
   if(!L('invoices').length)return empty('No invoices yet.','newInv','New invoice');
   return `<div class="card scroll"><table class="stack"><thead><tr><th>Invoice</th><th>Job</th><th>Date</th><th>Due</th><th>Status</th><th class="n">Net</th><th class="n">Total</th></tr></thead><tbody>${is.sort(byNo).map(i=>`<tr class="go" data-a="viewInv" data-id="${esc(i.id)}"><td class="no">${esc(i.no)}</td><td>${esc(jobLabel(S.jobs[i.jobId]))}</td><td>${fd(i.date)}</td><td>${fd(invDue(i))}</td><td>${pill(invSt(i))}</td><td class="n">${gbp(i.net)}</td><td class="n">${gbp(i.net*(1+i.vat/100))}</td></tr>`).join('')}</tbody></table></div>`;
@@ -878,13 +882,17 @@ function loadPDFLib(){return pdfLib||(pdfLib=new Promise((ok,no)=>{if(window.htm
 async function savePDF(el,filename){
   await loadPDFLib();
   await Promise.all([...el.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
-  document.body.classList.add('pdfmode');
+  // render a clean copy pinned to the top-left at A4 content width (190mm ≈ 718px), so nothing is offset or cut off
+  const W=718,wrap=document.createElement('div');
+  wrap.style.cssText=`position:absolute;left:0;top:0;width:${W}px;background:#fff;z-index:-1;pointer-events:none`;
+  const c=el.cloneNode(true);c.classList.add('pdfcopy');wrap.appendChild(c);document.body.appendChild(wrap);
+  const sx=scrollX,sy=scrollY;scrollTo(0,0);
   try{
-    await window.html2pdf().set({margin:[8,8,10,8],filename,image:{type:'jpeg',quality:.92},
-      html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:900},
+    await window.html2pdf().set({margin:[10,10,10,10],filename,image:{type:'jpeg',quality:.92},
+      html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0,x:0,y:0,width:W,windowWidth:W},
       jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
-      pagebreak:{mode:['css','legacy'],avoid:['.sgn','.ph > div','tr','.sh','h2']}}).from(el).save();
-  }finally{document.body.classList.remove('pdfmode')}
+      pagebreak:{mode:['css','legacy'],avoid:['.sgn','.ph > div','tr','h2','p']}}).from(c).save();
+  }finally{wrap.remove();scrollTo(sx,sy)}
 }
 const TL_IC={mobile:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 3v15h10V4zm5 16.2a1 1 0 1 0 0 .01z"/></svg>',
  office:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6z"/></svg>',
@@ -901,6 +909,67 @@ async function fillHist(el){
   if(!rows.length){el.innerHTML='<p class="sub">Nothing recorded yet.</p>';return}
   el.innerHTML=`<ol class="tl">${rows.map(a=>{const d=new Date(a.created_at);const src=TL_IC[a.source]?a.source:'office';
     return `<li><span class="ic ${src}" title="${src==='mobile'?'Engineer (mobile)':src==='system'?'System':'Office'}">${TL_IC[src]}</span><div><div class="hd">${esc(a.actor_name||'System')} <span>(${d.toLocaleDateString('en-GB')})</span> · <em>${esc(a.kind)}</em></div><div class="ms">${esc(a.message)} <span>(${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})})</span></div></div></li>`}).join('')}</ol>`;
+}
+
+/* ---------- bills received (supplier / subcontractor invoices) ---------- */
+const BILL_KINDS=['Subcontractor','Materials','Plant hire','Other'];
+const billDue=b=>b.dueDate||addDays(b.date||today(),30);
+const billSt=b=>b.status==='Paid'?'Paid':billDue(b)<today()?'Overdue':'Unpaid';
+function billRows(bs,showJob=true){
+  return `<div class="scroll"><table class="stack"><thead><tr><th>From</th><th>Their ref</th>${showJob?'<th>Job</th>':''}<th>Date</th><th>Due</th><th>Status</th><th class="n">Net</th><th class="n">Total</th></tr></thead><tbody>${bs.sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(b=>{const j=S.jobs[b.jobId],o=S.pos[b.poId];return `<tr class="go" data-a="editBill" data-id="${esc(b.id)}"><td><b>${esc(b.supplier)}</b><div class="sub">${esc(b.kind)}${o?' · '+esc(o.no):''}</div></td><td>${esc(b.supplierRef||'–')}</td>${showJob?`<td>${j?esc(j.no+' · '+j.title):'<span class="sub">Not linked</span>'}</td>`:''}<td>${fd(b.date)}</td><td>${fd(billDue(b))}</td><td>${pill(billSt(b))}</td><td class="n">${gbp(b.net)}</td><td class="n">${gbp(b.net*(1+b.vat/100))}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+function billBlockPO(pid,bs,bt,tot){
+  return `<div class="sec"><h2 style="margin:0">Bills against this PO <span class="sub" style="font:400 13px Archivo,system-ui,sans-serif;text-transform:none">${gbp(bt)}</span></h2><button class="p" data-a="newBill" data-id="po:${esc(pid)}">Add bill</button></div>${bs.length?`${Math.abs(bt-tot)>.005?`<p class="pill ${bt>tot?'r':'w'}" style="margin:0 0 8px">Billed ${gbp(bt)} vs PO ${gbp(tot)}</p>`:''}${billRows(bs,false)}`:'<p class="sub">No bills yet.</p>'}`;
+}
+function billBlock(jid,bs){
+  return `<div class="sec"><h2 style="margin:0">Bills received <span class="sub" style="font:400 13px Archivo,system-ui,sans-serif;text-transform:none">${gbp(sum(bs,b=>b.net))}</span></h2><button class="p" data-a="newBill" data-id="${esc(jid)}">Add bill</button></div>${bs.length?billRows(bs,false):'<p class="sub">No bills yet.</p>'}<div style="height:22px"></div>`;
+}
+function vBills(){
+  let bs=L('bills');
+  if(q)bs=bs.filter(b=>[b.supplier,b.supplierRef,b.kind,S.jobs[b.jobId]?.no,S.pos[b.poId]?.no,b.notes].join(' ').toLowerCase().includes(q));
+  if(!L('bills').length)return empty('No bills yet.','newBill','Add bill');
+  const un=L('bills').filter(b=>b.status!=='Paid'),od=un.filter(b=>billSt(b)==='Overdue');
+  return `<div class="kpis"><div class="card kpi"><span>To pay</span><b>${gbp0(sum(un,b=>b.net*(1+b.vat/100)))}</b><em>${un.length} bill${un.length===1?'':'s'}</em></div><div class="card kpi"><span>Overdue</span><b${od.length?' style="color:var(--bad)"':''}>${od.length}</b><em>${gbp0(sum(od,b=>b.net*(1+b.vat/100)))}</em></div><div class="card kpi"><span>Not linked to a job</span><b>${L('bills').filter(b=>!b.jobId).length}</b></div></div><div class="card">${bs.length?billRows(bs):'<p class="sub">No bills match.</p>'}</div>`;
+}
+function billForm(id,pre){
+  const b=id?Object.assign({},S.bills[id]):Object.assign({kind:'Subcontractor',date:today(),vat:cfg().vat,status:'Unpaid'},pre||{});delete b.id;
+  const suppliers=[...new Set([...L('pos').map(x=>x.supplier),...L('bills').map(x=>x.supplier)].filter(Boolean))].sort();
+  const posO=L('pos').filter(o=>o.status!=='Cancelled').sort(byNo),jobsO=L('jobs').sort(byNo);
+  const sel=(id_,opts,v)=>`<select id="${id_}">${opts.map(([a,t])=>`<option value="${esc(a)}"${String(a)===String(v||'')?' selected':''}>${esc(t)}</option>`).join('')}</select>`;
+  openModal(`<h2>${id?'Edit bill':'Add bill'}</h2><form id="bf"><div class="fg">
+   <label>From (supplier / subcontractor)<input id="b_s" list="b_sl" value="${esc(b.supplier)}" autocomplete="off"><datalist id="b_sl">${suppliers.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
+   <label>Their invoice no.<input id="b_r" value="${esc(b.supplierRef)}"></label>
+   <label>Type${sel('b_k',BILL_KINDS.map(k=>[k,k]),b.kind)}</label>
+   <label>Against PO${sel('b_po',[['','None'],...posO.map(o=>[o.id,`${o.no} · ${o.supplier} · ${gbp(poTot(o))}`])],b.poId)}</label>
+   <label class="full">Job${sel('b_j',[['','Not linked'],...jobsO.map(j=>[j.id,`${j.no} · ${j.title}`])],b.jobId)}</label>
+   <label>Invoice date<input id="b_d" type="date" value="${esc(b.date)}"></label>
+   <label>Due date<input id="b_dd" type="date" value="${esc(b.dueDate||addDays(b.date||today(),30))}"></label>
+   <label>Amount (£, ex VAT)<input id="b_n" type="number" step="any" inputmode="decimal" value="${b.net??''}"></label>
+   <label>VAT %<input id="b_v" type="number" step="any" inputmode="decimal" value="${esc(b.vat)}"></label>
+   <label>Status${sel('b_st',[['Unpaid','Unpaid'],['Paid','Paid']],b.status)}</label>
+   <label class="full">Notes<textarea id="b_no" style="min-height:60px">${esc(b.notes)}</textarea></label></div>
+   <div class="tot" id="b_tot"></div><div id="b_diff"></div>
+   <h3 style="margin:18px 0 8px;font-size:14px">Copy of their invoice</h3>${id?`<div class="attbox" data-key="b:${esc(id)}"><p class="sub">Loading…</p></div>`:''}${pickHTML('b_att')}
+   <div class="prog" hidden id="b_p"><i></i></div><div class="err" id="ferr"></div>
+   <div class="acts">${id?'<button type="button" class="d sp" id="b_del">Delete</button>':''}<button type="button" data-a="close">Cancel</button><button class="p" type="submit">Save bill</button></div></form>`);
+  watchFiles('b_att');const ab=$('#bf .attbox');if(ab)fillAtt(ab);
+  const tot=()=>{const n=+$('#b_n').value||0,v=+$('#b_v').value||0;$('#b_tot').innerHTML=`<span>Net <b>${gbp(n)}</b></span><span>VAT <b>${gbp(n*v/100)}</b></span><span>Total <b>${gbp(n*(1+v/100))}</b></span>`;
+    const o=S.pos[$('#b_po').value];$('#b_diff').innerHTML=o&&Math.abs(poTot(o)-n)>.005?`<p class="pill ${n>poTot(o)?'r':'w'}" style="margin:8px 0 0">${n>poTot(o)?'Over':'Under'} ${esc(o.no)} by ${gbp(Math.abs(poTot(o)-n))}</p>`:''};
+  tot();$('#bf').addEventListener('input',tot);
+  $('#b_po').addEventListener('change',e=>{const o=S.pos[e.target.value];if(!o)return;if(!$('#b_s').value.trim())$('#b_s').value=o.supplier;if(o.jobId)$('#b_j').value=o.jobId;if(!$('#b_n').value)$('#b_n').value=poTot(o).toFixed(2);tot()});
+  $('#b_d').addEventListener('change',e=>{if(!id&&e.target.value)$('#b_dd').value=addDays(e.target.value,cfg().terms||30)});
+  $('#bf').addEventListener('submit',async e=>{e.preventDefault();const err=$('#ferr');
+    if(!$('#b_s').value.trim()){err.textContent='Enter who the bill is from.';return}
+    if($('#b_n').value===''){err.textContent='Enter the amount.';return}
+    const st=$('#b_st').value;
+    Object.assign(b,{supplier:$('#b_s').value.trim(),supplierRef:$('#b_r').value.trim(),kind:$('#b_k').value,poId:$('#b_po').value,jobId:$('#b_j').value,date:$('#b_d').value,dueDate:$('#b_dd').value,net:+$('#b_n').value||0,vat:+$('#b_v').value||0,status:st,notes:$('#b_no').value,paidDate:st==='Paid'?(b.paidDate||today()):''});
+    const btn=e.submitter;btn.disabled=true;let nid;
+    try{nid=await save('bills',id,b)}catch(x){err.textContent=x.message;btn.disabled=false;return}
+    const fs=$('#b_att').files;
+    if(fs.length){$('#b_p').hidden=false;try{await uploadAtt(fs,{billId:nid},v=>$('#b_p i').style.width=(v*100)+'%')}catch(x){err.textContent='Bill saved, but: '+x.message;btn.disabled=false;return}}
+    closeModal();refresh();
+  });
+  if(id)$('#b_del').addEventListener('click',async e=>{const x=e.currentTarget;if(x.dataset.sure){try{await del('bills',id)}catch(er){$('#ferr').textContent=er.message;return}closeModal()}else{x.dataset.sure=1;x.textContent='Tap again to delete'}});
 }
 
 /* ---------- purchase orders ---------- */
@@ -930,6 +999,7 @@ function vPO(id){
   <div class="cost"><div><span>PO total</span><b>${gbp(tot)}</b><em>ex VAT</em></div><div><span>Required by</span><b style="font-size:18px">${fd(o.requiredBy)||'–'}</b></div><div><span>Supplier ref</span><b style="font-size:18px">${esc(o.supplierRef||'–')}</b></div><div><span>Counts as cost</span><b style="font-size:18px">${o.status==='Cancelled'?'No':l?.k==='job'?'Yes':'When job created'}</b></div></div>
   <div class="card scroll" style="margin-top:20px"><table class="stack"><thead><tr><th>Description</th><th class="n">Qty</th><th class="n">Unit cost</th><th class="n">Line total</th></tr></thead><tbody>${(o.lines||[]).map(x=>`<tr><td>${esc(x.desc)}</td><td class="n">${esc(x.qty)}</td><td class="n">${gbp(x.cost)}</td><td class="n">${gbp(x.qty*x.cost)}</td></tr>`).join('')||'<tr><td colspan="4" class="sub">No lines.</td></tr>'}</tbody></table>
    ${o.deliverTo?`<p><span class="sub">Deliver to:</span> ${esc(o.deliverTo)}</p>`:''}${o.notes?`<p style="white-space:pre-wrap">${esc(o.notes)}</p>`:''}</div>
+  ${(()=>{const bs=L('bills').filter(b=>b.poId===id),bt=sum(bs,b=>b.net);return `<div class="card" style="margin-top:20px">${billBlockPO(id,bs,bt,tot)}</div>`})()}
   <div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">Receipts &amp; supplier invoices</h2><button data-a="addAtt" data-id="p:${esc(id)}">Add files</button></div><div class="attbox" data-key="p:${esc(id)}"><p class="sub">Loading…</p></div></div>`;
 }
 function vPODoc(id){
@@ -1013,8 +1083,8 @@ const AC={};
 function attFor(key,force){if(force||!AC[key]||Date.now()-AC[key].t>40*60000)AC[key]={t:Date.now(),p:loadAtt(key).catch(e=>{delete AC[key];throw e})};return AC[key].p}
 async function loadAtt(key){
   const [k,id]=key.split(':');
-  const r=await sb.from('attachments').select('*').eq(k==='q'?'quote_id':k==='p'?'po_id':'job_id',id).order('created_at');
-  if(k!=='p')r.data=(r.data||[]).filter(a=>!a.po_id);
+  const r=await sb.from('attachments').select('*').eq(k==='q'?'quote_id':k==='p'?'po_id':k==='b'?'bill_id':'job_id',id).order('created_at');
+  if(k!=='p'&&k!=='b')r.data=(r.data||[]).filter(a=>!a.po_id&&!a.bill_id);
   if(r.error)throw new Error(friendly(r.error));
   return Promise.all(r.data.map(async a=>{
     const img=/^image\/(jpeg|png|webp|gif)/.test(a.mime||'');
@@ -1033,28 +1103,28 @@ async function fillAtt(el){
   try{const it=await attFor(el.dataset.key);if(el.isConnected)el.innerHTML=attHTML(it,office)}
   catch(e){if(el.isConnected)el.innerHTML=`<p class="err">${esc(e.message)}</p>`}
 }
-async function uploadAtt(files,{quoteId=null,jobId=null,poId=null},prog){
+async function uploadAtt(files,{quoteId=null,jobId=null,poId=null,billId=null},prog){
   const list=[...files];let n=0;
   for(const f of list){
     if(f.size>25*1048576)throw new Error(`${f.name} is over 25 MB.`);
     const ext=extOf(f.name),mime=f.type||EXT_MIME[ext]||'';
     if(!Object.values(EXT_MIME).includes(mime))throw new Error(`${f.name}: only photos, PDF, Word, Excel or CSV files can be attached.`);
-    const path=`${poId?'po/'+poId:quoteId?'q/'+quoteId:'j/'+jobId}/${crypto.randomUUID()}${ext?'.'+ext:''}`;
+    const path=`${billId?'bill/'+billId:poId?'po/'+poId:quoteId?'q/'+quoteId:'j/'+jobId}/${crypto.randomUUID()}${ext?'.'+ext:''}`;
     const up=await sb.storage.from('attachments').upload(path,f,{contentType:mime,upsert:false});
     if(up.error)throw new Error(`${f.name} failed to upload: ${friendly(up.error)}`);
-    const ins=await sb.from('attachments').insert(poId?{po_id:poId,path,name:f.name.slice(0,200),mime,size:f.size}:{quote_id:quoteId,job_id:jobId,path,name:f.name.slice(0,200),mime,size:f.size});
+    const ins=await sb.from('attachments').insert(billId?{bill_id:billId,path,name:f.name.slice(0,200),mime,size:f.size}:poId?{po_id:poId,path,name:f.name.slice(0,200),mime,size:f.size}:{quote_id:quoteId,job_id:jobId,path,name:f.name.slice(0,200),mime,size:f.size});
     if(ins.error){await sb.storage.from('attachments').remove([path]);throw new Error(friendly(ins.error))}
     n++;prog&&prog(n/list.length);
   }
-  if(poId)delete AC['p:'+poId];if(quoteId)delete AC['q:'+quoteId];if(jobId)delete AC['j:'+jobId];
+  if(billId)delete AC['b:'+billId];if(poId)delete AC['p:'+poId];if(quoteId)delete AC['q:'+quoteId];if(jobId)delete AC['j:'+jobId];
   return n;
 }
 async function delAtt(id){
-  const r=await sb.from('attachments').select('path,quote_id,job_id,po_id').eq('id',id).maybeSingle();
+  const r=await sb.from('attachments').select('path,quote_id,job_id,po_id,bill_id').eq('id',id).maybeSingle();
   if(!r.data)return;
   const d=await sb.from('attachments').delete().eq('id',id);if(d.error)throw new Error(friendly(d.error));
   await sb.storage.from('attachments').remove([r.data.path]);
-  if(r.data.po_id)delete AC['p:'+r.data.po_id];if(r.data.quote_id)delete AC['q:'+r.data.quote_id];if(r.data.job_id)delete AC['j:'+r.data.job_id];
+  if(r.data.bill_id)delete AC['b:'+r.data.bill_id];if(r.data.po_id)delete AC['p:'+r.data.po_id];if(r.data.quote_id)delete AC['q:'+r.data.quote_id];if(r.data.job_id)delete AC['j:'+r.data.job_id];
 }
 const pickHTML=id=>`<label class="upl" for="${id}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6z"/></svg>Add photos or documents<input id="${id}" type="file" accept="${ATT_ACCEPT}" multiple></label><ul class="pend" id="${id}-n"></ul>`;
 function watchFiles(id){const i=$('#'+id);i.addEventListener('change',()=>{$('#'+id+'-n').innerHTML=[...i.files].map(f=>`<li>${esc(f.name)} · ${kb(f.size)}</li>`).join('')})}
@@ -1066,7 +1136,7 @@ function addAttForm(key){
   $('#af').addEventListener('submit',async e=>{e.preventDefault();const fs=$('#af_f').files;if(!fs.length){$('#ferr').textContent='Choose at least one file.';return}
     const b=e.submitter;b.disabled=true;$('#af_p').hidden=false;
     const q=k==='q'?S.quotes[id]:null;
-    try{await uploadAtt(fs,k==='p'?{poId:id}:{quoteId:k==='q'?id:null,jobId:k==='j'?id:(q?.jobId||null)},x=>$('#af_p i').style.width=(x*100)+'%');if(q?.jobId)delete AC['j:'+q.jobId];closeModal();refresh()}
+    try{await uploadAtt(fs,k==='b'?{billId:id}:k==='p'?{poId:id}:{quoteId:k==='q'?id:null,jobId:k==='j'?id:(q?.jobId||null)},x=>$('#af_p i').style.width=(x*100)+'%');if(q?.jobId)delete AC['j:'+q.jobId];closeModal();refresh()}
     catch(x){$('#ferr').textContent=x.message;b.disabled=false}});
 }
 
@@ -1166,7 +1236,7 @@ async function seed(){
   await save('quotes',null,{...s,title:'Bathroom refurbishment',customerId:c1,site:'Flat 9, Mill Lane',date:T,status:'Sent',markup:30,lines:[{type:'Labour',desc:'Strip out and refit (3 days, 2 men)',qty:48,cost:30},{type:'Materials',desc:'Suite, tiles, sundries',qty:1,cost:1850},{type:'Subcontractor',desc:'Plasterer',qty:1,cost:350}]});
   await save('invoices',null,{...s,jobId:j1,date:addDays(T,-35),status:'Sent',net:2000,vat:20,terms:30,desc:'Stage payment 1 – deposit'});
 }
-async function unseed(){for(const c of ['pos','invoices','costs','timesheets','visits','jobs','quotes','customers','engineers'])for(const x of L(c))if(x.sample)await del(c,x.id)}
+async function unseed(){for(const c of ['bills','pos','invoices','costs','timesheets','visits','jobs','quotes','customers','engineers'])for(const x of L(c))if(x.sample)await del(c,x.id)}
 function note(t){openModal(`<p style="margin-top:0">${esc(t)}</p><div class="acts"><button class="p" data-a="close">OK</button></div>`)}
 
 /* ---------- actions ---------- */
@@ -1187,6 +1257,9 @@ document.addEventListener('click',async e=>{
    newCust:()=>custForm(), newEng:()=>engForm(), editCfg:cfgForm,
    tlf:()=>{tlFilter=id;el.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===el));const hb=$('#hist');if(hb)fillHist(hb)},
    addAtt:()=>addAttForm(id),
+   invtab:()=>{invTab=id;q='';render()},
+   newBill:()=>{const pre={};if(id){if(id.startsWith('po:')){const o=S.pos[id.slice(3)];if(o){pre.poId=o.id;pre.supplier=o.supplier;pre.jobId=o.jobId||'';pre.kind=/sub/i.test(o.supplier)?'Subcontractor':'Materials'}}else pre.jobId=id}billForm(null,pre)},
+   editBill:()=>billForm(id),
    newPO:()=>{const pre={};if(id){const[k,x]=id.split(':');if(k==='j')pre.jobId=x;else{pre.quoteId=x;if(S.quotes[x]?.jobId)pre.jobId=S.quotes[x].jobId}}poForm(null,pre)},
    editPO:()=>poForm(id), po:()=>{closeModal();detail={t:'po',id};render()}, podoc:()=>{detail={t:'podoc',id};render()},
    poSent:async()=>{const o=S.pos[id];el.disabled=true;try{await save('pos',id,Object.assign(strip(o),{sentAt:new Date().toISOString(),status:o.status==='Draft'?'Sent':o.status}))}catch(x){note(x.message);el.disabled=false;return}el.textContent='Sent '+fdt(S.pos[id].sentAt)},
@@ -1221,7 +1294,7 @@ document.addEventListener('change',async e=>{
 let chan=null,poll=null;
 function note2(t){const n=$('#note');n.style.display=t?'block':'none';n.textContent=t||''}
 async function loadAll(){
-  const tables=office?['customers','engineers','quotes','jobs','visits','timesheets','costs','invoices','config','profiles','signoffs','pos']:['visits','timesheets','signoffs'];
+  const tables=office?['customers','engineers','quotes','jobs','visits','timesheets','costs','invoices','config','profiles','signoffs','pos','bills']:['visits','timesheets','signoffs'];
   const res=await Promise.all(tables.map(c=>sb.from(tbl(c)).select(c==='signoffs'?SO_COLS:'*')));
   res.forEach((r,i)=>{const c=tables[i];if(r.error)throw r.error;S[c]={};r.data.forEach(row=>{const a=toApp(c,row);S[c][c==='config'?'main':a.id]=a})});
   if(!office)await loadEngJobs();
@@ -1234,7 +1307,7 @@ async function loadEngJobs(){
 }
 function listen(){
   if(chan)sb.removeChannel(chan);
-  const tables=office?['customers','engineers','quotes','jobs','visits','timesheets','costs','invoices','settings','profiles','signoffs','purchase_orders']:['visits','timesheets','signoffs'];
+  const tables=office?['customers','engineers','quotes','jobs','visits','timesheets','costs','invoices','settings','profiles','signoffs','purchase_orders','bills']:['visits','timesheets','signoffs'];
   chan=sb.channel('dbw');
   if(office)chan.on('postgres_changes',{event:'INSERT',schema:'public',table:'activity'},()=>{const hb=$('#hist');if(hb)fillHist(hb)});
   for(const t of tables)chan.on('postgres_changes',{event:'*',schema:'public',table:t},p=>{

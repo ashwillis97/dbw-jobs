@@ -19,6 +19,11 @@ Job management for DBW Contracting Ltd: quotes, jobs with live job costing, engi
 - Office can attach site photos, surveys and drawings (photos, PDF, Word, Excel, CSV, up to 25 MB) to quotes, in the quote form or on the saved quote. Stored in the private `attachments` bucket.
 - Accepting a quote carries its attachments over to the job. Engineers on the job see them under *Survey & documents*; office can add more on the job's *Files* tab.
 
+## Purchase orders
+- Office only. Create POs (supplier, items, required-by date, delivery address) from the POs page, a job or a quote. Numbered PO-0001, PO-0002, …
+- POs linked to a job count as job costs (except Cancelled), reducing profit and margin. POs raised on a quote move to the job when the quote is accepted.
+- Branded PO document to save as PDF and email to the supplier; receipts and supplier invoices can be attached (never visible to engineers).
+
 ## Files
 - `index.html` – the whole app (no build step)
 - `supabase/migrations/` – database schema, security rules and functions

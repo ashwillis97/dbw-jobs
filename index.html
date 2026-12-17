@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DBW Jobs</title>
+<title>DBW Jobs · OneYard</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#17212d">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
@@ -50,7 +50,8 @@ nav.bot{display:none}
 <nav class="bot" id="nb"></nav>
 
 <style>
-main{max-width:1240px;margin:auto;padding:24px 16px 48px}
+main{max-width:1240px;margin:auto;padding:24px 16px 24px}
+.pb{max-width:1240px;margin:0 auto;padding:6px 16px 28px;font-size:12px;color:var(--mut);text-align:right}.pb b{color:var(--ink);font-weight:800;letter-spacing:.02em}
 .vh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:18px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
 .vh h1{font-size:clamp(22px,2.6vw,28px);margin-right:auto}
 .vh input,.vh select{padding:8px 11px;border:2px solid var(--line);border-radius:0;background:var(--card);min-height:42px;font-size:16px}
@@ -91,6 +92,7 @@ a.no{border-bottom:2px solid var(--gold)}
 </style>
 <div id="login" hidden><div class="lg"><div class="lh"><svg viewBox="-3 -5 450 124" aria-hidden="true"><path fill="#b7873d" d="M47.7 0 0 47.7v17L47.7 17zM52.3 0 100 47.7v17L52.3 17z"/><path fill="currentColor" d="M47.7 25.5 0 73.2v17l47.7-47.7zM52.3 25.5 100 73.2v17L52.3 42.5zM47.7 51 0 98.7v17L47.7 68zM52.3 51 100 98.7v17L52.3 68z"/><text x="160" y="75" fill="currentColor" font-family="Archivo,'Arial Black',system-ui,sans-serif" font-weight="800" font-size="107" style="font-stretch:125%" textLength="284" lengthAdjust="spacingAndGlyphs">DBW</text><text x="160" y="116" fill="currentColor" font-family="Archivo,Arial,system-ui,sans-serif" font-weight="600" font-size="20" style="font-stretch:125%" textLength="284" lengthAdjust="spacing">CONTRACTING</text></svg><span>JOBS</span></div><div id="lgBody"></div></div></div>
 <main id="main"><p class="sub">Loading DBW Jobs…</p></main>
+<footer class="pb noprint" id="pb">Powered by <b>OneYard</b></footer>
 
 <style>
 .ov{position:fixed;inset:0;background:rgba(10,16,24,.6);display:flex;align-items:flex-start;justify-content:center;z-index:20;padding:4vh 12px;overflow-y:auto}
@@ -208,6 +210,7 @@ const fd=s=>{const d=pd(s);return d?d.toLocaleDateString('en-GB',{day:'numeric',
 const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
 const sum=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0);
 
+const PLATFORM='OneYard';
 const SB_URL='https://ddgvtrpaokslykneceat.supabase.co', SB_KEY='sb_publishable_TYJRr2cpGLHpjvrfatGmzw_hOq0SKEU';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const COLS=['customers','engineers','quotes','jobs','visits','timesheets','costs','invoices','config','profiles','signoffs','pos'];
@@ -846,7 +849,7 @@ async function vSheet(jid,b){
     <h2>Sign-off</h2>${so?`<div class="grid2"><div class="sgn"><div class="sub">Customer</div>${so.customer_unavailable?`<p><b>Not available to sign</b><br><span class="sub">${esc(so.unavailable_reason||'')}</span></p>`:img(so.customer_signature)+`<b>${esc(so.customer_name||'')}</b>`}<div class="sub">${fdt(so.signed_at)}</div></div>
      <div class="sgn"><div class="sub">Engineer</div>${img(so.engineer_signature)}<b>${esc(so.engineer_name||'')}</b><div class="sub">${fdt(so.signed_at)}</div></div></div>`:'<p class="sub">Awaiting sign-off on site.</p>'}
    </div>
-   <div class="ft">${esc(cfg().company)}</div>
+   <div class="ft" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>${esc(cfg().company)}</span><span>Powered by OneYard</span></div>
   </article>`;
 }
 
@@ -898,7 +901,7 @@ function vPODoc(id){
     ${o.notes?`<h2>Notes</h2><p style="white-space:pre-wrap;margin:0">${esc(o.notes)}</p>`:''}
     <p class="sub" style="margin-top:18px">Please quote <b>${esc(o.no||'')}</b> on all invoices and delivery notes.</p>
    </div>
-   <div class="ft">${esc(c.company)}</div>
+   <div class="ft" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>${esc(c.company)}</span><span>Powered by OneYard</span></div>
   </article>`;
 }
 function poForm(id,pre){
@@ -1202,7 +1205,7 @@ function showLogin(mode){
       if(r.error){$('#lerr').textContent=friendly(r.error);return}$('#lok').innerHTML='<p class="ok">If that email has a login, a reset link is on its way.</p>'});
     return;
   }
-  b.innerHTML=`<h1>Sign in</h1><form id="lf"><div class="fg"><label>Email<input id="le" type="email" autocomplete="username" required></label><label>Password<input id="lp" type="password" autocomplete="current-password" required></label></div><div class="err" id="lerr">${mode==='noprofile'?'Your login isn’t set up yet. Ask the office to give you access.':''}</div><button class="p" type="submit">Sign in</button></form><button class="lnk" id="lfg">Forgot password?</button>`;
+  b.innerHTML=`<h1>Sign in</h1><form id="lf"><div class="fg"><label>Email<input id="le" type="email" autocomplete="username" required></label><label>Password<input id="lp" type="password" autocomplete="current-password" required></label></div><div class="err" id="lerr">${mode==='noprofile'?'Your login isn’t set up yet. Ask the office to give you access.':''}</div><button class="p" type="submit">Sign in</button></form><button class="lnk" id="lfg">Forgot password?</button><p class="pb" style="padding:18px 0 0;text-align:left">Powered by <b>OneYard</b></p>`;
   $('#lfg').onclick=()=>showLogin('forgot');
   $('#lf').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;btn.textContent='Signing in…';
     const r=await sb.auth.signInWithPassword({email:$('#le').value.trim(),password:$('#lp').value});

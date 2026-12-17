@@ -1,4 +1,6 @@
-# DBW Jobs
+# DBW Jobs, powered by OneYard
+
+OneYard is the working name for the platform (17 Dec 2026). Each client keeps their own branding; OneYard appears as a small "Powered by OneYard" credit in the app, on the sign-in page and on job sheet / PO footers.
 
 Job management for DBW Contracting Ltd: quotes, jobs with live job costing, engineer scheduling, timesheets and invoicing.
 

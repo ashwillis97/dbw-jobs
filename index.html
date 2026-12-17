@@ -167,7 +167,9 @@ a.no{border-bottom:2px solid var(--gold)}
 .sheet .ft{padding:12px 24px;background:#f1f2f3;font-size:12px;color:#555e69}
 .sheet .vrep{background:#f1f2f3}
 .sheetbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
-@media print{header,nav,#note,.noprint,.sheetbar,.back{display:none!important}body{background:#fff;padding:0!important}main{padding:0;max-width:none}.sheet{border:0;max-width:none}.sheet .ph{grid-template-columns:repeat(4,1fr)}.ph a,.ph div,.sgn,tr{break-inside:avoid}.sheet .sh,.sheet .ft{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}}
+body.pdfmode .sheet{border:0;max-width:860px;color:#17212d;background:#fff}body.pdfmode .sheet .ph{grid-template-columns:repeat(4,1fr)}
+@page{margin:0}
+@media print{header,nav,#note,.noprint,.sheetbar,.back,.pb{display:none!important}body{background:#fff;padding:0!important}main{padding:10mm!important;max-width:none}.sheet{border:0;max-width:none}.sheet .ph{grid-template-columns:repeat(4,1fr)}.ph a,.ph div,.sgn,tr{break-inside:avoid}.sheet .sh,.sheet .ft{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}}
 </style>
 <div id="modal"></div>
 
@@ -849,10 +851,10 @@ async function vSheet(jid,b){
   const body=`Hello${c.contact?' '+c.contact:''},\n\nPlease find attached the completed job sheet for ${j.no} – ${j.title}${j.site?' at '+j.site:''}.\n\nThank you,\n${cfg().company}`;
   const mail=email?`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`:'';
   b.innerHTML=`<button class="back" data-a="job" data-id="${esc(jid)}">‹ Back to job</button>
-  <div class="sheetbar noprint" style="margin-top:12px"><button class="p" data-a="print" data-id="sheet|${esc(jid)}">Save as PDF / Print</button>
+  <div class="sheetbar noprint" style="margin-top:12px"><button class="p" data-a="print" data-id="sheet|${esc(jid)}">Download PDF</button>
    ${office&&so?`${mail?`<a class="no" style="padding:10px 4px" data-a="mailLog" data-id="sheet|${esc(jid)}|${esc(email)}" href="${esc(mail)}">Email ${esc(email)}</a>`:'<span class="sub">Add an email to this customer to email it.</span>'}<button data-a="markSent" data-id="${esc(so.id)}">${so.sent_at?'Sent '+fdt(so.sent_at):'Mark as sent'}</button>`:''}
    ${!so?'<span class="pill w">Not signed off yet</span>':''}</div>
-  ${office&&so?'<p class="sub noprint" style="margin:-6px 0 14px">To email it: Save as PDF, then use the email link and attach the PDF.</p>':''}
+  ${office&&so?'<p class="sub noprint" style="margin:-6px 0 14px">To email it: download the PDF, then use the email link and attach it.</p>':''}
   <article class="sheet">
    <div class="sh">${logo}<div style="text-align:right"><h1>Job sheet</h1><div class="no">${esc(j.no)}</div></div></div>
    <div class="sb">
@@ -870,7 +872,20 @@ async function vSheet(jid,b){
 
 /* ---------- history timeline ---------- */
 function logEvent(job,quote,kind,msg){if(!job&&!quote)return;sb.rpc('log_event',{p_job:job||null,p_quote:quote||null,p_kind:kind,p_message:msg}).then(()=>{},()=>{})}
-function logPrint(t,x){if(t==='sheet')logEvent(x,null,'Print','Job sheet saved as PDF / printed');else if(t==='po'){const o=S.pos[x];if(o)logEvent(o.jobId,o.jobId?null:o.quoteId,'Print',`${o.no} saved as PDF / printed`)}}
+function logPrint(t,x){if(t==='sheet')logEvent(x,null,'Print','Job sheet downloaded as PDF');else if(t==='po'){const o=S.pos[x];if(o)logEvent(o.jobId,o.jobId?null:o.quoteId,'Print',`${o.no} downloaded as PDF`)}}
+let pdfLib=null;
+function loadPDFLib(){return pdfLib||(pdfLib=new Promise((ok,no)=>{if(window.html2pdf)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';s.onload=()=>ok();s.onerror=()=>{pdfLib=null;no(new Error('PDF tool failed to load. Check your connection.'))};document.head.appendChild(s)}))}
+async function savePDF(el,filename){
+  await loadPDFLib();
+  await Promise.all([...el.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+  document.body.classList.add('pdfmode');
+  try{
+    await window.html2pdf().set({margin:[8,8,10,8],filename,image:{type:'jpeg',quality:.92},
+      html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:900},
+      jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+      pagebreak:{mode:['css','legacy'],avoid:['.sgn','.ph > div','tr','.sh','h2']}}).from(el).save();
+  }finally{document.body.classList.remove('pdfmode')}
+}
 const TL_IC={mobile:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 3v15h10V4zm5 16.2a1 1 0 1 0 0 .01z"/></svg>',
  office:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6z"/></svg>',
  system:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-1-6h2l.5 2.6 2 .8 2.2-1.5 1.4 1.4-1.5 2.2.8 2 2.6.5v2l-2.6.5-.8 2 1.5 2.2-1.4 1.4-2.2-1.5-2 .8L13 22h-2l-.5-2.6-2-.8-2.2 1.5-1.4-1.4 1.5-2.2-.8-2L2 13v-2l2.6-.5.8-2-1.5-2.2 1.4-1.4 2.2 1.5 2-.8z"/></svg>'};
@@ -924,7 +939,7 @@ function vPODoc(id){
   const body=`Hello,\n\nPlease find attached purchase order ${o.no}${o.requiredBy?` (required by ${fd(o.requiredBy)})`:''}.\n\nPlease quote ${o.no} on your invoice${j?` and delivery note`:''}.\n\nThank you,\n${c.company}`;
   const mail=o.supplierEmail?`mailto:${encodeURIComponent(o.supplierEmail)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`:'';
   return `<button class="back" data-a="po" data-id="${esc(id)}">‹ Back to PO</button>
-  <div class="sheetbar noprint" style="margin-top:12px"><button class="p" data-a="print" data-id="po|${esc(id)}">Save as PDF / Print</button>${mail?`<a class="no" style="padding:10px 4px" data-a="mailLog" data-id="po|${esc(id)}|${esc(o.supplierEmail)}" href="${esc(mail)}">Email ${esc(o.supplierEmail)}</a>`:'<span class="sub">Add the supplier’s email to the PO to email it.</span>'}<button data-a="poSent" data-id="${esc(id)}">${o.sentAt?'Sent '+fdt(o.sentAt):'Mark as sent'}</button></div>
+  <div class="sheetbar noprint" style="margin-top:12px"><button class="p" data-a="print" data-id="po|${esc(id)}">Download PDF</button>${mail?`<a class="no" style="padding:10px 4px" data-a="mailLog" data-id="po|${esc(id)}|${esc(o.supplierEmail)}" href="${esc(mail)}">Email ${esc(o.supplierEmail)}</a>`:'<span class="sub">Add the supplier’s email to the PO to email it.</span>'}<button data-a="poSent" data-id="${esc(id)}">${o.sentAt?'Sent '+fdt(o.sentAt):'Mark as sent'}</button></div>
   <article class="sheet">
    <div class="sh">${logo}<div style="text-align:right"><h1>Purchase order</h1><div class="no">${esc(o.no||'')}</div></div></div>
    <div class="sb">
@@ -1178,7 +1193,10 @@ document.addEventListener('click',async e=>{
    delAtt:async()=>{if(!el.dataset.sure){el.dataset.sure=1;el.textContent='Sure?';return}el.disabled=true;try{await delAtt(id)}catch(x){note(x.message);el.disabled=false;return}const box=el.closest('.attbox');if(box)fillAtt(box)},
    vreport:()=>visitReport(id), jphotos:()=>jobPhotos(id), signoff:()=>signoff(id),
    sheet:()=>{closeModal();detail={t:'sheet',id};render()},
-   print:()=>{const[t,x]=(id||'').split('|');logPrint(t,x);window.print()},
+   print:async()=>{const[t,x]=(id||'').split('|');const s=$('.sheet');if(!s)return;const o=t==='po'?S.pos[x]:null,j=t==='sheet'?S.jobs[x]:null;
+     const name=(o?`${o.no} Purchase order`:`${j?.no||'Job'} Job sheet`).replace(/[^A-Za-z0-9 ._-]/g,'-')+'.pdf';
+     const lbl=el.textContent;el.disabled=true;el.textContent='Preparing PDF…';
+     try{await savePDF(s,name);logPrint(t,x)}catch(e){note('Couldn’t create the PDF: '+(e?.message||e))}finally{el.disabled=false;el.textContent=lbl}},
    mailLog:()=>{const[t,x,to]=id.split('|');const o=t==='po'?S.pos[x]:null;logEvent(o?o.jobId:x,o&&!o.jobId?o.quoteId:null,'Email',o?`${o.no} email opened to ${to}`:`Job sheet email opened to ${to}`);location.href=el.href},
    delPhoto:async()=>{el.disabled=true;try{await delPhoto(id)}catch(x){note(x.message);el.disabled=false;return}el.closest('.ph>div')?.remove()},
    markSent:async()=>{el.disabled=true;const r=await sb.from('signoffs').update({sent_at:new Date().toISOString()}).eq('id',id).select(SO_COLS).single();if(r.error){note(friendly(r.error));el.disabled=false;return}const a=toApp('signoffs',r.data);S.signoffs[a.id]=a;el.textContent='Sent '+fdt(a.sentAt)},

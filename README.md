@@ -15,6 +15,10 @@ Job management for DBW Contracting Ltd: quotes, jobs with live job costing, engi
 - **Complete & sign off** shows every visit, note and photo on the job, then takes the customer's and engineer's signatures and marks the job complete.
 - The job sheet is generated from that. Office: *Save as PDF / Print*, email the customer, then *Mark as sent*. The dashboard lists job sheets not yet sent.
 
+## Attachments
+- Office can attach site photos, surveys and drawings (photos, PDF, Word, Excel, CSV, up to 25 MB) to quotes, in the quote form or on the saved quote. Stored in the private `attachments` bucket.
+- Accepting a quote carries its attachments over to the job. Engineers on the job see them under *Survey & documents*; office can add more on the job's *Files* tab.
+
 ## Files
 - `index.html` – the whole app (no build step)
 - `supabase/migrations/` – database schema, security rules and functions

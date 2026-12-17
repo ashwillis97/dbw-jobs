@@ -51,8 +51,8 @@ nav.bot{display:none}
 
 <style>
 main{max-width:1240px;margin:auto;padding:24px 16px 48px}
-.vh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:20px;padding-bottom:14px;border-bottom:4px solid var(--ink)}
-.vh h1{font-size:clamp(28px,4.4vw,44px);margin-right:auto}
+.vh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:18px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.vh h1{font-size:clamp(22px,2.6vw,28px);margin-right:auto}
 .vh input,.vh select{padding:8px 11px;border:2px solid var(--line);border-radius:0;background:var(--card);min-height:42px;font-size:16px}
 .card{background:var(--card);border:1px solid var(--line);padding:18px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:0;margin-bottom:20px;background:var(--card);border:1px solid var(--line)}
@@ -61,7 +61,6 @@ main{max-width:1240px;margin:auto;padding:24px 16px 48px}
 .kpi b{display:block;font:800 30px/1.15 var(--head);font-stretch:108%;margin:6px 0 2px}.kpi em{font-style:normal;font-size:13px;color:var(--mut)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:20px}
 .card h2{font-size:17px;margin-bottom:12px;letter-spacing:.01em}
-.card>h2:first-child,.sec h2{padding-left:10px;border-left:4px solid var(--gold)}
 table{width:100%;border-collapse:collapse}
 th{text-align:left;font-size:11px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:8px;border-bottom:2px solid var(--ink);white-space:nowrap}
 td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -70,8 +69,10 @@ tr.go{cursor:pointer}tr.go:hover td{background:var(--zone)}
 .no{font-weight:800;font-size:13px;color:var(--ink);white-space:nowrap;letter-spacing:.02em;text-decoration:none}
 a.no{border-bottom:2px solid var(--gold)}
 .sub{color:var(--mut);font-size:13px}
-.pill{display:inline-block;padding:2px 7px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;border:1.5px solid currentColor;color:var(--ink)}
-.pill.g{color:var(--good)}.pill.w{color:var(--warn)}.pill.r{color:var(--bad)}.pill.m{color:var(--mut)}
+.pill{--c:var(--ink);display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--ink)}
+.pill::before{content:'';width:8px;height:8px;background:var(--c);flex:none}
+.pill.g{--c:var(--good)}.pill.w{--c:var(--warn)}.pill.r{--c:var(--bad)}.pill.m{--c:#a3abb5}
+.pill.w,.pill.r{color:var(--c)}
 .mg{font-weight:700}.mg.g{color:var(--good)}.mg.w{color:var(--warn)}.mg.r{color:var(--bad)}
 .empty{padding:32px;text-align:center;color:var(--mut)}
 @media(max-width:600px){table{font-size:13px}.kpis{grid-template-columns:1fr 1fr}.kpis>.kpi{border-bottom:1px solid var(--line);padding:14px}.kpis>.kpi:nth-child(2n){border-right:0}.kpi b{font-size:24px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.stack td:empty{display:none}}
@@ -97,10 +98,10 @@ a.no{border-bottom:2px solid var(--gold)}
 .dlg.wide{width:min(900px,100%)}
 .dlg h2{font-size:22px;margin-bottom:16px}
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
-.fg label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.fg label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mut);font-weight:600}
 .fg label.full,.fg fieldset.full{grid-column:1/-1}
 .fg fieldset{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:6px}
-.fg legend{padding:0;margin-bottom:6px;font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.fg legend{padding:0;margin-bottom:6px;font-size:13px;color:var(--mut);font-weight:600}
 .chk{display:flex;flex-wrap:wrap;gap:6px}
 .fg .chk label{flex-direction:row;align-items:center;gap:8px;border:2px solid var(--line);padding:8px 12px;min-height:44px;font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink);cursor:pointer}
 .fg .chk input{width:18px;height:18px;min-height:0;margin:0;accent-color:#17212d}
@@ -157,8 +158,8 @@ a.no{border-bottom:2px solid var(--gold)}
 <div id="modal"></div>
 
 <style>
-.jh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;margin:10px 0 18px;padding-bottom:14px;border-bottom:4px solid var(--ink)}
-.jh h1{font-size:clamp(26px,4.4vw,42px);margin:6px 0 4px}
+.jh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;margin:10px 0 18px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.jh h1{font-size:clamp(22px,2.6vw,28px);margin:6px 0 4px}
 @media(max-width:600px){.jh{grid-template-columns:1fr}.jh>div:last-child{justify-content:flex-start!important}}
 .back{background:none;border:0;padding:0;min-height:0;color:var(--mut);font-size:12px}.back:hover{background:none;color:var(--ink)}
 .jsel{padding:8px;border:2px solid var(--ink);border-radius:0;background:var(--card);min-height:42px;font-size:15px;font-weight:600}
@@ -167,9 +168,6 @@ a.no{border-bottom:2px solid var(--gold)}
 .cost div{padding:14px 16px;border-right:1px solid var(--line)}.cost div:last-child{border-right:0}
 .cost span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
 .cost b{display:block;font:800 24px/1.2 var(--head);margin-top:4px}.cost em{font-style:normal;font-size:12px;color:var(--mut)}
-.bar{height:10px;background:var(--zone);display:flex;overflow:hidden;margin:14px 0 6px}
-.bar i{display:block;height:100%}
-.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--mut)}.leg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
 .tabs{display:flex;gap:0;border-bottom:2px solid var(--line);margin:22px 0 0;overflow-x:auto}
 .tabs button{flex:none;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;background:none;color:var(--mut);white-space:nowrap;padding:10px 14px}
 .tabs button:hover{background:none;color:var(--ink)}
@@ -341,7 +339,7 @@ function render(){drawNav();drawMe();
   const m=$('#main');
   if(detail){m.innerHTML=`<div id="body"></div>`;renderBody();scrollTo(0,0);return}
   const H={
-   dashboard:`<div class="vh"><h1>${esc(cfg().company)}</h1><button class="p" data-a="newJob">New job</button><button data-a="newQuote">New quote</button></div>`,
+   dashboard:`<div class="vh"><h1>Dashboard</h1><button class="p" data-a="newJob">New job</button><button data-a="newQuote">New quote</button></div>`,
    pos:`<div class="vh"><h1>Purchase orders</h1><input id="q" type="search" placeholder="Search POs, suppliers…" aria-label="Search purchase orders"><select id="flt2" aria-label="Filter"><option value="open">Open POs</option><option value="all">All POs</option>${PO_ST.map(s=>`<option>${s}</option>`).join('')}</select><button class="p" data-a="newPO">New PO</button></div>`,
    jobs:`<div class="vh"><h1>Jobs</h1><input id="q" type="search" placeholder="Search jobs, customers…" aria-label="Search jobs"><select id="flt" aria-label="Filter"><option value="open">Open jobs</option><option value="all">All jobs</option>${JOB_ST.map(s=>`<option>${s}</option>`).join('')}</select><button class="p" data-a="newJob">New job</button></div>`,
    quotes:`<div class="vh"><h1>Quotes</h1><input id="q" type="search" placeholder="Search quotes…" aria-label="Search quotes"><button class="p" data-a="newQuote">New quote</button></div>`,
@@ -382,7 +380,7 @@ function vDash(){
   const tdv=L('visits').filter(v=>v.date===today()).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
   const toSend=L('signoffs').filter(s=>!s.sentAt&&S.jobs[s.jobId]).sort((a,b)=>String(b.signedAt).localeCompare(String(a.signedAt)));
   const low=F.filter(([j,f])=>f.sale&&f.cost&&f.margin<.15).slice(0,6);
-  if(!jobs.length&&!L('customers').length) return `<div class="card" style="padding:28px"><h2 style="font-size:24px">Set up DBW Jobs</h2><p>Add your engineers and their hourly cost, then your first customer. Or load sample data to try it out.</p><div class="acts" style="justify-content:flex-start"><button class="p" data-a="go" data-id="settings">Add engineers</button><button data-a="newCust">Add customer</button><button data-a="seed">Load sample data</button></div></div>`;
+  if(!jobs.length&&!L('customers').length) return `<div class="card" style="padding:28px"><h2 style="font-size:22px">Get started</h2><p>Add your engineers, then your first customer.</p><div class="acts" style="justify-content:flex-start"><button class="p" data-a="go" data-id="settings">Add engineers</button><button data-a="newCust">Add customer</button><button data-a="seed">Load sample data</button></div></div>`;
   return `<div class="kpis">
    <div class="card kpi"><span>Open jobs</span><b>${open.length}</b><em>${gbp0(wip)} of work</em></div>
    <div class="card kpi"><span>Completed margin</span><b class="mg ${mgClass(dSale?dProf/dSale:NaN)}">${pct(dSale?dProf/dSale:NaN)}</b><em>${gbp0(dProf)} profit on ${gbp0(dSale)}</em></div>
@@ -391,7 +389,7 @@ function vDash(){
   </div>
   <div class="grid2">
    <div class="card"><h2>Today’s visits</h2>${tdv.length?`<table><tbody>${tdv.map(v=>{const j=S.jobs[v.jobId];return `<tr class="go" data-a="job" data-id="${esc(v.jobId)}"><td class="no">${esc(v.start||'')}</td><td><b>${esc(eng(v.engineerId).name)}</b><div class="sub">${esc(jobLabel(j))}</div></td></tr>`}).join('')}</tbody></table>`:'<p class="sub">Nothing booked for today.</p>'}</div>
-   <div class="card"><h2>Low margin jobs</h2>${low.length?`<table><tbody>${low.map(([j,f])=>`<tr class="go" data-a="job" data-id="${esc(j.id)}"><td><span class="no">${esc(j.no)}</span><div class="sub">${esc(cust(j.customerId).name)}</div></td><td class="n">${gbp0(f.profit)}<div class="mg ${mgClass(f.margin)}">${pct(f.margin)}</div></td></tr>`).join('')}</tbody></table>`:'<p class="sub">All jobs are above 15% margin.</p>'}</div>
+   ${low.length?`<div class="card"><h2>Low margin jobs</h2><table><tbody>${low.map(([j,f])=>`<tr class="go" data-a="job" data-id="${esc(j.id)}"><td><span class="no">${esc(j.no)}</span><div class="sub">${esc(cust(j.customerId).name)}</div></td><td class="n">${gbp0(f.profit)}<div class="mg ${mgClass(f.margin)}">${pct(f.margin)}</div></td></tr>`).join('')}</tbody></table></div>`:''}
   </div>
   ${toSend.length?`<div class="card" style="margin-top:16px"><h2>Job sheets to send</h2><table><tbody>${toSend.map(s=>{const j=S.jobs[s.jobId];return `<tr class="go" data-a="sheet" data-id="${esc(s.jobId)}"><td><span class="no">${esc(j?.no||'')}</span><div class="sub">${esc(j?.title||'')}</div></td><td>${esc(j?cust(j.customerId).name:'')}<div class="sub">Signed ${fdt(s.signedAt)}${s.customerUnavailable?' · customer not available':''}</div></td></tr>`}).join('')}</tbody></table></div>`:''}
   <div class="card" style="margin-top:16px"><h2>Open jobs</h2>${jobTable(open.sort(byNo).slice(0,10))}</div>`;
@@ -407,7 +405,7 @@ function vJobs(){
   let js=L('jobs');
   if(flt==='open')js=js.filter(j=>!['Complete','Invoiced','Closed'].includes(j.status));else if(flt!=='all')js=js.filter(j=>j.status===flt);
   if(q)js=js.filter(j=>[j.no,j.title,j.site,j.desc,cust(j.customerId).name].join(' ').toLowerCase().includes(q));
-  if(!L('jobs').length)return empty('No jobs yet. Create one here, or accept a quote to turn it into a job.','newJob','New job');
+  if(!L('jobs').length)return empty('No jobs yet.','newJob','New job');
   const F=js.map(fin);
   return `<div class="kpis"><div class="card kpi"><span>Sale value</span><b>${gbp0(sum(F,f=>f.sale))}</b></div><div class="card kpi"><span>Costs to date</span><b>${gbp0(sum(F,f=>f.cost))}</b></div><div class="card kpi"><span>Profit</span><b>${gbp0(sum(F,f=>f.profit))}</b></div><div class="card kpi"><span>Margin</span><b class="mg ${mgClass(sum(F,f=>f.profit)/sum(F,f=>f.sale))}">${pct(sum(F,f=>f.profit)/sum(F,f=>f.sale))}</b></div></div><div class="card">${jobTable(js.sort(byNo))}</div>`;
 }
@@ -434,18 +432,16 @@ function vJob(id){
      ${f.est&&f.cost>f.est?`<p class="over">Over estimate by ${gbp(f.cost-f.est)}</p>`:''}</div></div>`,
    visits:sec('Visits','newVisit',L('visits').filter(v=>v.jobId===id).sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start)),['Date','Engineer','Time','Notes'],v=>[fd(v.date),esc(eng(v.engineerId).name),esc((v.start||'')+(v.end?'–'+v.end:'')),esc(v.notes)+(v.report?`<div class="vrep">${esc(v.report)}</div>`:'')],'visits'),
    signoff:soTab(id),
-   files:`<div class="sec"><h2 style="margin:0">Files</h2><button class="p" data-a="addAtt" data-id="j:${esc(id)}">Add files</button></div><p class="sub">Surveys, drawings and photos from the quote, and anything added here. Engineers on this job can see these.</p><div class="attbox" data-key="j:${esc(id)}"><p class="sub">Loading…</p></div>`,
+   files:`<div class="sec"><h2 style="margin:0">Files</h2><button class="p" data-a="addAtt" data-id="j:${esc(id)}">Add files</button></div><div class="attbox" data-key="j:${esc(id)}"><p class="sub">Loading…</p></div>`,
    time:labBy(f)+sec('Labour','newTime',f.ts.sort((a,b)=>b.date.localeCompare(a.date)),['Date','Engineer','Hours','Cost','Notes'],t=>[fd(t.date),esc(eng(t.engineerId).name),`<span class="n">${(+t.hours).toFixed(2)}</span>`,gbp(t.hours*t.rate),esc(t.notes)],'timesheets',`${f.hours.toFixed(2)} hrs · ${gbp(f.labour)}`),
-   costs:poBlock({jobId:id},f.pos,'Purchase orders on this job count as costs and reduce the profit. Cancelled POs don’t count.')+sec('Other materials & costs','newCost',f.cs.sort((a,b)=>b.date.localeCompare(a.date)),['Date','Type','Supplier','Description','Amount'],x=>[fd(x.date),esc(x.kind),esc(x.supplier),esc(x.desc)+(x.ref?`<div class="sub">Ref ${esc(x.ref)}</div>`:''),gbp(x.amount)],'costs',gbp(f.materials+f.sub+f.other)),
+   costs:poBlock({jobId:id},f.pos,'')+sec('Other materials & costs','newCost',f.cs.sort((a,b)=>b.date.localeCompare(a.date)),['Date','Type','Supplier','Description','Amount'],x=>[fd(x.date),esc(x.kind),esc(x.supplier),esc(x.desc)+(x.ref?`<div class="sub">Ref ${esc(x.ref)}</div>`:''),gbp(x.amount)],'costs',gbp(f.materials+f.sub+f.other)),
    invoices:sec('Invoices','newInv',f.inv.sort(byNo),['Invoice','Date','Status','Net','Gross'],i=>[`<span class="no">${esc(i.no)}</span>`,fd(i.date),pill(invSt(i)),gbp(i.net),gbp(i.net*(1+i.vat/100))],'invoices',`${gbp(f.invoiced)} of ${gbp(f.sale)} invoiced`)
   };
   if(!T[jobTab])jobTab='overview';
   return `<button class="back" data-a="back">‹ Jobs</button>
   <div class="jh"><div><span class="no" style="font-size:14px;color:var(--gold)">${esc(j.no)}</span> ${pill(j.status)}<h1>${esc(j.title||'Untitled job')}</h1><div class="sub">${esc(c.name)}${j.site?' · '+esc(j.site):''}</div></div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><select id="jst" data-id="${esc(id)}" aria-label="Job status" class="jsel">${JOB_ST.map(s=>`<option${s===j.status?' selected':''}>${s}</option>`).join('')}</select><button data-a="editJob" data-id="${esc(id)}">Edit</button></div></div>
-  <div class="cost"><div><span>Sale price</span><b>${gbp(f.sale)}</b><em>${gbp(f.invoiced)} invoiced</em></div><div><span>Materials &amp; POs</span><b>${gbp(f.matAll)}</b><em>${f.cs.length+f.pos.length} item${f.cs.length+f.pos.length===1?'':'s'}</em></div><div><span>Labour</span><b>${gbp(f.labour)}</b><em>${f.hours.toFixed(1)} hrs</em></div><div><span>Profit</span><b>${gbp(f.profit)}</b><em>&nbsp;</em></div><div><span>Margin</span><b class="mg ${mgClass(f.margin)}">${f.sale?pct(f.margin):'–'}</b><em>target 25% +</em></div></div>
-  <div class="bar" aria-hidden="true">${seg(f.labour,cols.lab)}${seg(f.materials+f.poTotal,cols.mat)}${seg(f.sub,cols.sub)}${seg(f.other,cols.oth)}${f.profit>0?seg(f.profit,cols.pro):''}</div>
-  <div class="leg"><span><i style="background:${cols.lab}"></i>Labour</span><span><i style="background:${cols.mat}"></i>Materials &amp; POs</span><span><i style="background:${cols.sub}"></i>Subcontractors</span><span><i style="background:${cols.oth}"></i>Other</span><span><i style="background:#b7873d"></i>Profit</span></div>
+  <div class="cost"><div><span>Sale price</span><b>${gbp(f.sale)}</b><em>${gbp(f.invoiced)} invoiced</em></div><div><span>Materials &amp; POs</span><b>${gbp(f.matAll)}</b><em>${f.cs.length+f.pos.length} item${f.cs.length+f.pos.length===1?'':'s'}</em></div><div><span>Labour</span><b>${gbp(f.labour)}</b><em>${f.hours.toFixed(1)} hrs</em></div><div><span>Profit</span><b>${gbp(f.profit)}</b><em>&nbsp;</em></div><div><span>Margin</span><b class="mg ${mgClass(f.margin)}">${f.sale?pct(f.margin):'–'}</b><em>&nbsp;</em></div></div>
   <div class="tabs">${[['overview','Overview'],['visits','Visits'],['time','Labour'],['costs','Materials & POs'],['invoices','Invoices'],['files','Files'],['signoff','Sign-off']].map(([k,t])=>`<button class="${k===jobTab?'on':''}" data-a="jtab" data-id="${k}">${t}</button>`).join('')}</div>
   <div class="card">${T[jobTab]}</div>`;
 }
@@ -472,7 +468,7 @@ function vDashEng(){
 }
 function vJobsEng(){
   let js=L('jobs');if(q)js=js.filter(j=>[j.no,j.title,j.site,j.cName].join(' ').toLowerCase().includes(q));
-  if(!L('jobs').length)return empty('You have no jobs assigned yet. The office will add you to jobs.');
+  if(!L('jobs').length)return empty('No jobs assigned to you yet.');
   const open=js.filter(j=>!['Complete','Invoiced','Closed'].includes(j.status)).sort(byNo),done=js.filter(j=>['Complete','Invoiced','Closed'].includes(j.status)).sort(byNo);
   const t=a=>`<div class="scroll"><table class="stack"><thead><tr><th>Job</th><th>Customer</th><th>Status</th><th>Next visit</th></tr></thead><tbody>${a.map(j=>{const nv=nextVisit(j);return `<tr class="go" data-a="job" data-id="${esc(j.id)}"><td><span class="no">${esc(j.no)}</span><div class="sub">${esc(j.title)}</div></td><td>${esc(j.cName||'')}<div class="sub">${esc(j.site)}</div></td><td>${pill(j.status)}</td><td>${nv?fd(nv.date)+' '+esc(nv.start||''):'<span class="sub">None booked</span>'}</td></tr>`}).join('')}</tbody></table></div>`;
   return `<div class="card"><h2>Open</h2>${open.length?t(open):'<p class="sub">No open jobs.</p>'}</div>${done.length?`<div class="card" style="margin-top:20px"><h2>Finished</h2>${t(done)}</div>`:''}`;
@@ -496,7 +492,7 @@ function vJobEng(id){
    ${j.due?`<tr><td class="sub">Target date</td><td>${fd(j.due)}</td></tr>`:''}
    <tr><td class="sub">Team</td><td>${teamOf(j).map(e=>esc(eng(e).name)).join(', ')}</td></tr></tbody></table></div>
    <div class="card"><h2>Scope of work</h2><p style="white-space:pre-wrap;margin:0">${esc(j.desc||'No description yet.')}</p></div></div>
-  <div class="card" style="margin-top:20px"><h2>Survey &amp; documents</h2><div class="attbox" data-key="j:${esc(id)}"><p class="sub">Loading…</p></div></div>
+  <div class="card" style="margin-top:20px"><h2>Documents</h2><div class="attbox" data-key="j:${esc(id)}"><p class="sub">Loading…</p></div></div>
   <div class="card" style="margin-top:20px"><h2>Visits</h2>${vs.length?`<table><tbody>${vs.map(v=>`<tr><td>${fd(v.date)}<div class="sub">${esc(v.start||'')}${v.end?'–'+esc(v.end):''}</div></td><td>${esc(eng(v.engineerId).name)}${v.engineerId===me?' <span class="sub">(you)</span>':''}${v.notes?`<div class="sub">${esc(v.notes)}</div>`:''}${v.report?`<div class="vrep">${esc(v.report)}</div>`:''}</td><td class="n">${v.engineerId===me?`<button data-a="vreport" data-id="${esc(v.id)}">${v.report?'Edit notes':'Notes &amp; photos'}</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">No visits booked for you on this job.</p>'}</div>
   <div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">Photos</h2><button data-a="jphotos" data-id="${esc(id)}">Add photos</button></div><div id="jph" data-job="${esc(id)}"><p class="sub">Loading photos…</p></div></div>
   <div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">My time on this job <span class="sub" style="font:400 13px Archivo,system-ui,sans-serif;text-transform:none">${sum(ts,t=>t.hours).toFixed(2)} hrs</span></h2></div>${ts.length?`<table><tbody>${ts.map(t=>`<tr><td>${fd(t.date)}<div class="sub">${esc(t.notes)}</div></td><td class="n">${(+t.hours).toFixed(2)} hrs</td><td class="n"><button data-a="edit-timesheets" data-id="${esc(t.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`:'<p class="sub">No time logged yet.</p>'}</div>`;
@@ -505,7 +501,7 @@ function vJobEng(id){
 /* quotes */
 function vQuotes(){
   let qs=L('quotes');if(q)qs=qs.filter(x=>[x.no,x.title,cust(x.customerId).name].join(' ').toLowerCase().includes(q));
-  if(!L('quotes').length)return empty('No quotes yet. Build one from labour and material lines with your markup, then turn it into a job when it’s accepted.','newQuote','New quote');
+  if(!L('quotes').length)return empty('No quotes yet.','newQuote','New quote');
   return `<div class="card scroll"><table class="stack"><thead><tr><th>Quote</th><th>Customer</th><th>Date</th><th>Status</th><th class="n">Cost</th><th class="n">Price</th><th class="n">Margin</th></tr></thead><tbody>${qs.sort(byNo).map(x=>{const t=quoteTot(x);return `<tr class="go" data-a="quote" data-id="${esc(x.id)}"><td><span class="no">${esc(x.no)}</span><div class="sub">${esc(x.title)}</div></td><td>${esc(cust(x.customerId).name)}</td><td>${fd(x.date)}</td><td>${pill(x.status)}</td><td class="n">${gbp(t.cost)}</td><td class="n">${gbp(t.sell)}</td><td class="n mg ${mgClass(t.margin)}">${pct(t.margin)}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 function vQuote(id){
@@ -513,11 +509,11 @@ function vQuote(id){
   const t=quoteTot(x),c=cust(x.customerId),jb=x.jobId&&S.jobs[x.jobId];
   return `<button class="back" data-a="back">‹ Quotes</button>
   <div class="jh"><div><span class="no" style="font-size:14px;color:var(--gold)">${esc(x.no)}</span> ${pill(x.status)}<h1>${esc(x.title||'Quote')}</h1><div class="sub">${esc(c.name)} · ${fd(x.date)}</div></div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button data-a="editQuote" data-id="${esc(id)}">Edit</button>${jb?`<button class="p" data-a="job" data-id="${esc(jb.id)}">Open job ${esc(jb.no)}</button>`:`<button class="p" data-a="accept" data-id="${esc(id)}">Accept → create job</button>`}</div></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button data-a="editQuote" data-id="${esc(id)}">Edit</button>${jb?`<button class="p" data-a="job" data-id="${esc(jb.id)}">Open job ${esc(jb.no)}</button>`:`<button class="p" data-a="accept" data-id="${esc(id)}">Accept quote</button>`}</div></div>
   <div class="cost"><div><span>Materials cost</span><b>${gbp(t.mat)}</b></div><div><span>Labour cost</span><b>${gbp(t.lab)}</b></div><div><span>Quote price</span><b>${gbp(t.sell)}</b><em>ex VAT</em></div><div><span>Profit</span><b>${gbp(t.profit)}</b></div><div><span>Margin</span><b class="mg ${mgClass(t.margin)}">${pct(t.margin)}</b></div></div>
   <div class="card scroll"><table class="stack"><thead><tr><th>Type</th><th>Description</th><th class="n">Qty</th><th class="n">Unit cost</th><th class="n">Line cost</th></tr></thead><tbody>${(x.lines||[]).map(l=>`<tr><td>${esc(l.type)}</td><td>${esc(l.desc)}</td><td class="n">${esc(l.qty)}</td><td class="n">${gbp(l.cost)}</td><td class="n">${gbp(l.qty*l.cost)}</td></tr>`).join('')||'<tr><td colspan="5" class="sub">No lines.</td></tr>'}</tbody></table>
   ${x.notes?`<p style="white-space:pre-wrap;margin-top:12px">${esc(x.notes)}</p>`:''}</div>
-  <div class="card" style="margin-top:20px">${(()=>{const ps=L('pos').filter(o=>o.quoteId===id&&!o.jobId&&o.status!=='Cancelled'),pt=sum(ps,poTot);return poBlock({quoteId:id},ps,ps.length?`POs raised so far: <b>${gbp(pt)}</b> against <b>${gbp(t.mat)}</b> quoted for materials${pt>t.mat?' <span class="pill r">over the quoted materials</span>':''}. When the quote is accepted, these move to the job and count against its profit.`:'Raise POs here while quoting, for example to reserve materials. They move to the job when the quote is accepted.')})()}</div>
+  <div class="card" style="margin-top:20px">${(()=>{const ps=L('pos').filter(o=>o.quoteId===id&&!o.jobId&&o.status!=='Cancelled'),pt=sum(ps,poTot);return poBlock({quoteId:id},ps,ps.length&&pt>t.mat?`<span class="pill r">${gbp(pt)} raised vs ${gbp(t.mat)} quoted materials</span>`:'')})()}</div>
   <div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">Attachments</h2><button data-a="addAtt" data-id="q:${esc(id)}">Add files</button></div><div class="attbox" data-key="q:${esc(id)}"><p class="sub">Loading…</p></div></div>`;
 }
 
@@ -552,7 +548,7 @@ function vTime(){
 /* invoices */
 function vInv(){
   let is=L('invoices');if(q)is=is.filter(i=>[i.no,jobLabel(S.jobs[i.jobId]),i.desc].join(' ').toLowerCase().includes(q));
-  if(!L('invoices').length)return empty('No invoices yet. Raise one from a job — full value or a stage payment.','newInv','New invoice');
+  if(!L('invoices').length)return empty('No invoices yet.','newInv','New invoice');
   return `<div class="card scroll"><table class="stack"><thead><tr><th>Invoice</th><th>Job</th><th>Date</th><th>Due</th><th>Status</th><th class="n">Net</th><th class="n">Total</th></tr></thead><tbody>${is.sort(byNo).map(i=>`<tr class="go" data-a="viewInv" data-id="${esc(i.id)}"><td class="no">${esc(i.no)}</td><td>${esc(jobLabel(S.jobs[i.jobId]))}</td><td>${fd(i.date)}</td><td>${fd(invDue(i))}</td><td>${pill(invSt(i))}</td><td class="n">${gbp(i.net)}</td><td class="n">${gbp(i.net*(1+i.vat/100))}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
@@ -567,14 +563,12 @@ function vCust(){
 function vSet(){
   const c=cfg(),es=L('engineers').sort((a,b)=>a.name.localeCompare(b.name)),ps=L('profiles').sort((a,b)=>(a.role+a.name).localeCompare(b.role+b.name));
   return `<div class="card" style="margin-bottom:20px"><div class="sec"><h2 style="margin:0">Logins</h2><button class="p" data-a="newLogin">Add login</button></div>
-   <p class="sub">Office logins see everything. Engineer logins see only the jobs they’re assigned to, with no prices, margins or invoices.</p>
    ${ps.length?`<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Email</th><th>Access</th><th>Engineer</th><th></th></tr></thead><tbody>${ps.map(p=>`<tr><td>${esc(p.name||'—')}${p.id===user?.id?' <span class="sub">(you)</span>':''}</td><td>${esc(p.email)}</td><td>${pill(p.role==='office'?'Office':'Engineer')}</td><td>${p.engineerId?esc(eng(p.engineerId).name):'–'}</td><td class="n" style="white-space:nowrap"><button data-a="pwLogin" data-id="${esc(p.id)}">Password</button> ${p.id===user?.id?'':`<button class="d" data-a="rmLogin" data-id="${esc(p.id)}">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">No logins yet.</p>'}</div>
   <div class="grid2"><div class="card"><div class="sec"><h2 style="margin:0">Engineers</h2><button class="p" data-a="newEng">Add</button></div>
-   <p class="sub">The hourly cost is what each hour costs DBW (wage plus on-costs). It drives labour cost and profit on every job.</p>
    ${es.length?`<table><thead><tr><th>Name</th><th class="n">Cost / hr</th><th class="n">Charge / hr</th><th></th></tr></thead><tbody>${es.map(e=>`<tr><td>${esc(e.name)}<div class="sub">${esc(e.role)}</div></td><td class="n">${gbp(e.rate)}</td><td class="n">${gbp(e.charge)}</td><td class="n"><button data-a="edit-engineers" data-id="${esc(e.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`:'<p class="sub">No engineers yet.</p>'}</div>
   <div class="card"><div class="sec"><h2 style="margin:0">Company & defaults</h2><button data-a="editCfg">Edit</button></div><table><tbody>
    <tr><td class="sub">Company</td><td>${esc(c.company)}</td></tr><tr><td class="sub">Default markup</td><td>${esc(c.markup)}%</td></tr><tr><td class="sub">VAT rate</td><td>${esc(c.vat)}%</td></tr><tr><td class="sub">Payment terms</td><td>${esc(c.terms)} days</td></tr></tbody></table>
-   <h2 style="margin-top:22px">Sample data</h2><p class="sub">Load a few example customers, jobs and quotes to try the app, then remove them in one go.</p><div class="acts" style="justify-content:flex-start"><button data-a="seed">Load sample data</button><button class="d" data-a="unseed">Remove sample data</button></div></div></div>`;
+   <h2 style="margin-top:22px">Sample data</h2><div class="acts" style="justify-content:flex-start"><button data-a="seed">Load sample data</button><button class="d" data-a="unseed">Remove sample data</button></div></div></div>`;
 }
 
 /* ---------- modal & forms ---------- */
@@ -627,7 +621,7 @@ function custForm(id,then){
 }
 function engForm(id){
   const e=id?S.engineers[id]:{};
-  form(id?'Edit engineer':'Add engineer',[{k:'name',l:'Name',req:1},{k:'role',l:'Role / trade'},{k:'rate',l:'Cost per hour (£)',t:'number',h:'What an hour costs DBW'},{k:'charge',l:'Charge-out rate (£/hr)',t:'number',h:'What DBW charges customers'}],e,
+  form(id?'Edit engineer':'Add engineer',[{k:'name',l:'Name',req:1},{k:'role',l:'Role / trade'},{k:'rate',l:'Hourly cost to DBW (£)',t:'number'},{k:'charge',l:'Charge-out rate (£/hr)',t:'number'}],e,
    v=>save('engineers',id,Object.assign(strip(e),v)),id?()=>del('engineers',id):null);
 }
 function visitForm(id,pre){
@@ -638,7 +632,7 @@ function visitForm(id,pre){
      async x=>{await save('visits',id,Object.assign(strip(v),x));await addToTeam(x.jobId,[x.engineerId])},()=>del('visits',id));return}
   const p=Object.assign({date:today(),start:'08:00',end:'16:00'},pre||{});
   p.engineers=p.engineerId?[p.engineerId]:teamOf(S.jobs[p.jobId]);
-  form('Book visit',[{k:'jobId',l:'Job',t:'select',o:jobOpts(),full:1},{k:'engineers',l:'Engineers',t:'multi',o:engList(),full:1,h:'Tick everyone going. Each gets the visit in their own schedule row.'},...tail],p,
+  form('Book visit',[{k:'jobId',l:'Job',t:'select',o:jobOpts(),full:1},{k:'engineers',l:'Engineers',t:'multi',o:engList(),full:1},...tail],p,
    async x=>{const es=x.engineers.length?x.engineers:[''];delete x.engineers;
      for(const e of es)await save('visits',null,Object.assign({},x,{engineerId:e}));
      await addToTeam(x.jobId,es,true)});
@@ -669,7 +663,7 @@ function invForm(id,pre){
   const i=id?S.invoices[id]:Object.assign({date:today(),status:'Draft',vat:cfg().vat,terms:cfg().terms},pre||{});
   if(!L('jobs').length){note('Create a job first, then invoice it.');return}
   if(!id&&i.jobId&&i.net==null){const f=fin(S.jobs[i.jobId]);i.net=Math.max(0,+(f.sale-f.invoiced).toFixed(2));i.desc=S.jobs[i.jobId].title}
-  form(id?'Edit '+i.no:'New invoice',[{k:'jobId',l:'Job',t:'select',o:jobOpts(),full:1},{k:'date',l:'Invoice date',t:'date',req:1},{k:'status',l:'Status',t:'select',o:INV_ST},{k:'net',l:'Amount (£, ex VAT)',t:'number',req:1,h:'Defaults to the job value not yet invoiced'},{k:'vat',l:'VAT %',t:'number'},{k:'terms',l:'Terms (days)',t:'number'},{k:'desc',l:'Description',t:'area',full:1}],i,
+  form(id?'Edit '+i.no:'New invoice',[{k:'jobId',l:'Job',t:'select',o:jobOpts(),full:1},{k:'date',l:'Invoice date',t:'date',req:1},{k:'status',l:'Status',t:'select',o:INV_ST},{k:'net',l:'Amount (£, ex VAT)',t:'number',req:1},{k:'vat',l:'VAT %',t:'number'},{k:'terms',l:'Terms (days)',t:'number'},{k:'desc',l:'Description',t:'area',full:1}],i,
    async x=>{const d=Object.assign(strip(i),x);if(!id)d.no=nextNo('invoices','INV-');if(x.status==='Paid'&&!i.paidDate)d.paidDate=today();await save('invoices',id,d);
      const j=S.jobs[x.jobId];if(j&&!id&&['Pending','Scheduled','In progress','Complete'].includes(j.status))await save('jobs',j.id,Object.assign(strip(j),{status:'Invoiced'}))},
    id?()=>del('invoices',id):null);
@@ -734,7 +728,7 @@ function watchPick(id){const i=$('#'+id);i.addEventListener('change',()=>{const 
 function visitReport(vid){
   const v=S.visits[vid];if(!v)return;const j=S.jobs[v.jobId];
   openModal(`<h2>Visit notes &amp; photos</h2><p class="sub" style="margin:-8px 0 14px">${esc(j?.no||'')} ${esc(j?.title||'')} · ${fd(v.date)}</p>
-  <form id="vrf"><div class="fg"><label class="full">What was done on this visit<textarea id="vr_t" placeholder="Work carried out, materials used, anything the office or customer should know">${esc(v.report)}</textarea></label></div>
+  <form id="vrf"><div class="fg"><label class="full">Work carried out<textarea id="vr_t" >${esc(v.report)}</textarea></label></div>
   <h3 style="font-size:13px;margin:16px 0 8px;color:var(--mut)">Photos from this visit</h3><div id="vr_ph"><p class="sub">Loading…</p></div>${uplHTML('vr_f')}
   <div class="prog" hidden id="vr_p"><i></i></div><div class="err" id="ferr"></div>
   <div class="acts"><button type="button" data-a="close">Cancel</button><button class="p" type="submit">Save</button></div></form>`);
@@ -786,14 +780,14 @@ async function signoff(jid){
   ${missing.length?`<p class="pill w" style="margin-top:6px">${missing.length} of your visits have no notes yet</p>`:''}
   <h3>Visits</h3>${vs.length?vs.map(v=>`<div class="vis2"><b>${fd(v.date)}</b> <span class="sub">${esc(v.start_time||'')}${v.end_time?'–'+esc(v.end_time):''} · ${esc(v.engineer_name||'Unassigned')}</span>${v.report?`<div class="vrep">${esc(v.report)}</div>`:'<div class="sub">No notes</div>'}${photoGrid(ps.filter(p=>p.visitId===v.id),false).replace('<p class="sub">No photos yet.</p>','')}</div>`).join(''):'<p class="sub">No visits recorded.</p>'}
   ${ps.some(p=>!p.visitId)?`<h3>Other photos</h3>${photoGrid(ps.filter(p=>!p.visitId),false)}`:''}
-  <form id="sof"><div class="fg" style="margin-top:16px"><label class="full">Completion notes for the customer<textarea id="so_s" placeholder="Summary of the work completed">${esc(vs.map(v=>v.report).filter(Boolean).join('\n\n'))}</textarea></label></div>
+  <form id="sof"><div class="fg" style="margin-top:16px"><label class="full">Completion notes<textarea id="so_s" >${esc(vs.map(v=>v.report).filter(Boolean).join('\n\n'))}</textarea></label></div>
   <h3>Customer sign-off</h3>
   <div class="fg"><label class="full">Customer name<input id="so_cn" autocomplete="off" value="${esc(c.contact||'')}"></label></div>
   <div id="so_cw" style="margin-top:10px">${sigHTML('so_c','Customer')}</div>
   <label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px;cursor:pointer"><input type="checkbox" id="so_na" style="width:20px;height:20px;accent-color:#17212d"> Customer not available to sign</label>
-  <div class="fg" id="so_rw" style="margin-top:10px;display:none"><label class="full">Reason<input id="so_r" placeholder="e.g. Tenant out, key left with neighbour"></label></div>
+  <div class="fg" id="so_rw" style="margin-top:10px;display:none"><label class="full">Reason<input id="so_r" ></label></div>
   <h3>Engineer sign-off · ${esc(eng(me).name)}</h3>${sigHTML('so_e','Engineer')}
-  <p class="sub" style="margin-top:12px">Submitting marks the job complete and creates the job sheet for the office to send to the customer.</p>
+  
   <div class="err" id="ferr"></div>
   <div class="acts"><button type="button" data-a="close">Cancel</button><button class="p" type="submit">Submit sign-off</button></div></form></div>`;
   const cp=sigPad($('#so_c')),ep=sigPad($('#so_e'));
@@ -815,7 +809,7 @@ async function signoff(jid){
 function soTab(jid){
   const so=lastSO(jid);
   return `<div class="sec"><h2 style="margin:0">Sign-off &amp; job sheet</h2><button class="p" data-a="sheet" data-id="${esc(jid)}">Open job sheet</button></div>
-  ${so?`<table><tbody><tr><td class="sub">Signed</td><td>${fdt(so.signedAt)} by ${esc(so.engineerName||'engineer')}</td></tr><tr><td class="sub">Customer</td><td>${so.customerUnavailable?`Not available: ${esc(so.unavailableReason)}`:esc(so.customerName)}</td></tr><tr><td class="sub">Sent to customer</td><td>${so.sentAt?fdt(so.sentAt):'<span class="pill w">Not sent yet</span>'}</td></tr></tbody></table>`:'<p class="sub">Not signed off yet. The engineer does this on site with “Complete &amp; sign off”.</p>'}
+  ${so?`<table><tbody><tr><td class="sub">Signed</td><td>${fdt(so.signedAt)} by ${esc(so.engineerName||'engineer')}</td></tr><tr><td class="sub">Customer</td><td>${so.customerUnavailable?`Not available: ${esc(so.unavailableReason)}`:esc(so.customerName)}</td></tr><tr><td class="sub">Sent to customer</td><td>${so.sentAt?fdt(so.sentAt):'<span class="pill w">Not sent yet</span>'}</td></tr></tbody></table>`:'<p class="sub">Not signed off yet.</p>'}
   <h2 style="margin:20px 0 10px">Photos</h2><div id="jph" data-job="${esc(jid)}"><p class="sub">Loading photos…</p></div>`;
 }
 
@@ -864,13 +858,13 @@ function poRows(ps){
 function poBlock(link,ps,blurb){
   const key=link.jobId?'j:'+link.jobId:'q:'+link.quoteId;
   return `<div class="sec"><h2 style="margin:0">Purchase orders <span class="sub" style="font:400 13px Archivo,system-ui,sans-serif;text-transform:none">${gbp(sum(ps,poTot))}</span></h2><button class="p" data-a="newPO" data-id="${esc(key)}">Raise PO</button></div>
-  <p class="sub" style="margin-top:0">${blurb}</p>${ps.length?poRows(ps):'<p class="sub">No purchase orders yet.</p>'}<div style="height:22px"></div>`;
+  ${blurb?`<p style="margin-top:0">${blurb}</p>`:''}${ps.length?poRows(ps):'<p class="sub">No purchase orders yet.</p>'}<div style="height:22px"></div>`;
 }
 function vPOs(){
   let ps=L('pos');
   if(poFlt==='open')ps=ps.filter(o=>!['Invoiced','Cancelled'].includes(o.status));else if(poFlt!=='all')ps=ps.filter(o=>o.status===poFlt);
   if(q)ps=ps.filter(o=>[o.no,o.supplier,o.supplierRef,poLink(o)?.label,(o.lines||[]).map(l=>l.desc).join(' ')].join(' ').toLowerCase().includes(q));
-  if(!L('pos').length)return empty('No purchase orders yet. Raise one here, or from a job or quote so its cost counts against that job’s profit.','newPO','New PO');
+  if(!L('pos').length)return empty('No purchase orders yet.','newPO','New PO');
   const open=L('pos').filter(o=>!['Invoiced','Cancelled'].includes(o.status));
   return `<div class="kpis"><div class="card kpi"><span>Open POs</span><b>${open.length}</b><em>${gbp0(sum(open,poTot))}</em></div><div class="card kpi"><span>Awaiting delivery</span><b>${L('pos').filter(o=>o.status==='Sent').length}</b></div><div class="card kpi"><span>Not linked to a job</span><b>${L('pos').filter(o=>!o.jobId&&!o.quoteId&&o.status!=='Cancelled').length}</b></div></div><div class="card">${ps.length?poRows(ps):'<p class="sub">No POs match.</p>'}</div>`;
 }
@@ -883,7 +877,7 @@ function vPO(id){
   <div class="cost"><div><span>PO total</span><b>${gbp(tot)}</b><em>ex VAT</em></div><div><span>Required by</span><b style="font-size:18px">${fd(o.requiredBy)||'–'}</b></div><div><span>Supplier ref</span><b style="font-size:18px">${esc(o.supplierRef||'–')}</b></div><div><span>Counts as cost</span><b style="font-size:18px">${o.status==='Cancelled'?'No':l?.k==='job'?'Yes':'When job created'}</b></div></div>
   <div class="card scroll" style="margin-top:20px"><table class="stack"><thead><tr><th>Description</th><th class="n">Qty</th><th class="n">Unit cost</th><th class="n">Line total</th></tr></thead><tbody>${(o.lines||[]).map(x=>`<tr><td>${esc(x.desc)}</td><td class="n">${esc(x.qty)}</td><td class="n">${gbp(x.cost)}</td><td class="n">${gbp(x.qty*x.cost)}</td></tr>`).join('')||'<tr><td colspan="4" class="sub">No lines.</td></tr>'}</tbody></table>
    ${o.deliverTo?`<p><span class="sub">Deliver to:</span> ${esc(o.deliverTo)}</p>`:''}${o.notes?`<p style="white-space:pre-wrap">${esc(o.notes)}</p>`:''}</div>
-  <div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">Receipts &amp; supplier invoices</h2><button data-a="addAtt" data-id="p:${esc(id)}">Add files</button></div><p class="sub" style="margin-top:0">Office only. Engineers never see these.</p><div class="attbox" data-key="p:${esc(id)}"><p class="sub">Loading…</p></div></div>`;
+  <div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">Receipts &amp; supplier invoices</h2><button data-a="addAtt" data-id="p:${esc(id)}">Add files</button></div><div class="attbox" data-key="p:${esc(id)}"><p class="sub">Loading…</p></div></div>`;
 }
 function vPODoc(id){
   const o=S.pos[id];if(!o)return '<p class="sub">PO not found.</p>';
@@ -917,11 +911,11 @@ function poForm(id,pre){
   openModal(`<h2>${id?'Edit '+esc(o.no||'PO'):'New purchase order'}</h2><form id="pof"><div class="fg">
    <label>Supplier<input id="po_s" list="po_sl" value="${esc(o.supplier)}" required autocomplete="off"><datalist id="po_sl">${suppliers.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
    <label>Supplier email<input id="po_e" type="email" value="${esc(o.supplierEmail)}"></label>
-   <label class="full">For job or quote<select id="po_l"><option value="">— not linked —</option>${jobsO.length?`<optgroup label="Jobs">${jobsO.map(j=>`<option value="j:${esc(j.id)}"${cur==='j:'+j.id?' selected':''}>${esc(j.no)} · ${esc(j.title)}</option>`).join('')}</optgroup>`:''}${quotesO.length?`<optgroup label="Quotes">${quotesO.map(x=>`<option value="q:${esc(x.id)}"${cur==='q:'+x.id?' selected':''}>${esc(x.no)} · ${esc(x.title||'Quote')}</option>`).join('')}</optgroup>`:''}</select></label>
+   <label class="full">For job or quote<select id="po_l"><option value="">Not linked</option>${jobsO.length?`<optgroup label="Jobs">${jobsO.map(j=>`<option value="j:${esc(j.id)}"${cur==='j:'+j.id?' selected':''}>${esc(j.no)} · ${esc(j.title)}</option>`).join('')}</optgroup>`:''}${quotesO.length?`<optgroup label="Quotes">${quotesO.map(x=>`<option value="q:${esc(x.id)}"${cur==='q:'+x.id?' selected':''}>${esc(x.no)} · ${esc(x.title||'Quote')}</option>`).join('')}</optgroup>`:''}</select></label>
    <label>Order date<input id="po_d" type="date" value="${esc(o.date)}"></label>
    <label>Required by<input id="po_r" type="date" value="${esc(o.requiredBy)}"></label>
    <label>Status<select id="po_st">${PO_ST.map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}</select></label>
-   <label>Supplier invoice / ref<input id="po_ref" value="${esc(o.supplierRef)}" placeholder="Add when it arrives"></label>
+   <label>Supplier invoice / ref<input id="po_ref" value="${esc(o.supplierRef)}"></label>
    <label class="full">Deliver to<textarea id="po_dt" style="min-height:60px">${esc(o.deliverTo)}</textarea></label></div>
    <h3 style="margin:20px 0 8px;font-size:14px">Items <span class="sub" style="font:400 13px Archivo,system-ui,sans-serif;text-transform:none">description · qty · unit cost £ (ex VAT)</span></h3><div id="po_lines"></div>
    <button type="button" id="po_add">+ Add item</button>
@@ -1012,7 +1006,7 @@ const pickHTML=id=>`<label class="upl" for="${id}"><svg width="20" height="20" v
 function watchFiles(id){const i=$('#'+id);i.addEventListener('change',()=>{$('#'+id+'-n').innerHTML=[...i.files].map(f=>`<li>${esc(f.name)} · ${kb(f.size)}</li>`).join('')})}
 function addAttForm(key){
   const [k,id]=key.split(':');
-  openModal(`<h2>Add attachments</h2><form id="af">${pickHTML('af_f')}<p class="sub">Photos, PDF, Word, Excel or CSV. Up to 25 MB each.</p><div class="prog" hidden id="af_p"><i></i></div><div class="err" id="ferr"></div>
+  openModal(`<h2>Add attachments</h2><form id="af">${pickHTML('af_f')}<p class="sub">Max 25 MB per file.</p><div class="prog" hidden id="af_p"><i></i></div><div class="err" id="ferr"></div>
   <div class="acts"><button type="button" data-a="close">Cancel</button><button class="p" type="submit">Upload</button></div></form>`);
   watchFiles('af_f');
   $('#af').addEventListener('submit',async e=>{e.preventDefault();const fs=$('#af_f').files;if(!fs.length){$('#ferr').textContent='Choose at least one file.';return}
@@ -1031,7 +1025,7 @@ async function callUsers(body){
 }
 async function loadProfiles(){const r=await sb.from('profiles').select('*');if(!r.error){S.profiles={};r.data.forEach(p=>{const a=toApp('profiles',p);S.profiles[a.id]=a});refresh()}}
 function loginForm(){
-  form('Add login',[{k:'name',l:'Name',req:1},{k:'email',l:'Email',t:'email',req:1},{k:'password',l:'Temporary password',req:1,h:'At least 8 characters. Ask them to change it after signing in.'},{k:'role',l:'Access',t:'select',o:[['engineer','Engineer'],['office','Office']]},{k:'engineerId',l:'Linked engineer',t:'select',o:[['','— none —'],...engList()],h:'Required for engineers. Add them under Engineers first.'}],{role:'engineer'},
+  form('Add login',[{k:'name',l:'Name',req:1},{k:'email',l:'Email',t:'email',req:1},{k:'password',l:'Temporary password',req:1,h:'At least 8 characters.'},{k:'role',l:'Access',t:'select',o:[['engineer','Engineer'],['office','Office']]},{k:'engineerId',l:'Linked engineer',t:'select',o:[['','None'],...engList()],h:'Engineer logins only'}],{role:'engineer'},
    v=>callUsers(Object.assign({action:'create'},v)));
 }
 function pwForm(id){const p=S.profiles[id];form('Set password · '+(p.name||p.email),[{k:'password',l:'New password',req:1,h:'At least 8 characters.'}],{},v=>callUsers({action:'password',userId:id,password:v.password}))}
@@ -1059,10 +1053,10 @@ function quoteForm(id){
    <label>Status<select id="q_st">${Q_ST.map(s=>`<option${s===x.status?' selected':''}>${s}</option>`).join('')}</select></label></div>
    <h3 style="margin:20px 0 8px;font-size:14px">Lines <span class="sub" style="font:400 13px Archivo,system-ui,sans-serif;text-transform:none">type · description · qty · unit cost £</span></h3><div id="lines"></div>
    <button type="button" id="addl">+ Add line</button>
-   <div class="fg" style="margin-top:14px"><label>Markup %<input id="q_mk" type="number" step="any" inputmode="decimal" value="${esc(x.markup)}"></label><label>Fixed quote price (£, optional)<input id="q_pr" type="number" step="any" inputmode="decimal" value="${x.price?esc(x.price):''}" placeholder="Leave blank to use markup"></label>
+   <div class="fg" style="margin-top:14px"><label>Markup %<input id="q_mk" type="number" step="any" inputmode="decimal" value="${esc(x.markup)}"></label><label>Fixed price (£)<input id="q_pr" type="number" step="any" inputmode="decimal" value="${x.price?esc(x.price):''}" placeholder="Optional"></label>
    <label class="full">Notes / scope for customer<textarea id="q_notes">${esc(x.notes)}</textarea></label></div>
    <div class="tot" id="qtot"></div>
-   <h3 style="margin:22px 0 8px;font-size:14px">Attachments <span class="sub" style="font:400 13px Archivo,system-ui,sans-serif;text-transform:none">site photos, surveys, drawings</span></h3>
+   <h3 style="margin:22px 0 8px;font-size:14px">Attachments</h3>
    ${id?`<div class="attbox" data-key="q:${esc(id)}"><p class="sub">Loading…</p></div>`:''}${pickHTML('q_att')}
    <div class="prog" hidden id="q_p"><i></i></div><div class="err" id="ferr"></div>
    <div class="acts">${id?'<button type="button" class="d sp" id="qdel">Delete</button>':''}<button type="button" data-a="close">Cancel</button><button class="p" type="submit">Save quote</button></div></form>`,true);
@@ -1115,7 +1109,7 @@ async function seed(){
   await save('invoices',null,{...s,jobId:j1,date:addDays(T,-35),status:'Sent',net:2000,vat:20,terms:30,desc:'Stage payment 1 – deposit'});
 }
 async function unseed(){for(const c of ['pos','invoices','costs','timesheets','visits','jobs','quotes','customers','engineers'])for(const x of L(c))if(x.sample)await del(c,x.id)}
-function note(t){openModal(`<h2>Heads up</h2><p>${esc(t)}</p><div class="acts"><button class="p" data-a="close">OK</button></div>`)}
+function note(t){openModal(`<p style="margin-top:0">${esc(t)}</p><div class="acts"><button class="p" data-a="close">OK</button></div>`)}
 
 /* ---------- actions ---------- */
 document.addEventListener('click',async e=>{
@@ -1208,7 +1202,7 @@ function showLogin(mode){
       if(r.error){$('#lerr').textContent=friendly(r.error);return}$('#lok').innerHTML='<p class="ok">If that email has a login, a reset link is on its way.</p>'});
     return;
   }
-  b.innerHTML=`<h1>Sign in</h1><p>DBW Contracting job management.</p><form id="lf"><div class="fg"><label>Email<input id="le" type="email" autocomplete="username" required></label><label>Password<input id="lp" type="password" autocomplete="current-password" required></label></div><div class="err" id="lerr">${mode==='noprofile'?'Your login isn’t set up yet. Ask the office to give you access.':''}</div><button class="p" type="submit">Sign in</button></form><button class="lnk" id="lfg">Forgot password?</button>`;
+  b.innerHTML=`<h1>Sign in</h1><form id="lf"><div class="fg"><label>Email<input id="le" type="email" autocomplete="username" required></label><label>Password<input id="lp" type="password" autocomplete="current-password" required></label></div><div class="err" id="lerr">${mode==='noprofile'?'Your login isn’t set up yet. Ask the office to give you access.':''}</div><button class="p" type="submit">Sign in</button></form><button class="lnk" id="lfg">Forgot password?</button>`;
   $('#lfg').onclick=()=>showLogin('forgot');
   $('#lf').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;btn.textContent='Signing in…';
     const r=await sb.auth.signInWithPassword({email:$('#le').value.trim(),password:$('#lp').value});

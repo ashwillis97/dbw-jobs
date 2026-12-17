@@ -241,7 +241,7 @@ const FIELDS={
  timesheets:['jobId','engineerId','date','hours','rate','notes','sample'],
  costs:['jobId','kind','date','supplier','ref','amount','desc','sample'],
  invoices:['no','jobId','date','status','net','vat','terms','desc','paidDate','sample'],
- config:['company','markup','vat','terms'],
+ config:['company','markup','vat','terms','jobPrefix','poPrefix'],
  profiles:['email','name','role','engineerId'],
  pos:['no','supplier','supplierEmail','supplierRef','jobId','quoteId','date','requiredBy','deliverTo','status','lines','notes','sentAt','sample'],
  signoffs:['jobId','summary','customerName','customerUnavailable','unavailableReason','engineerName','signedAt','sentAt']};
@@ -581,7 +581,7 @@ function vSet(){
   <div class="grid2"><div class="card"><div class="sec"><h2 style="margin:0">Engineers</h2><button class="p" data-a="newEng">Add</button></div>
    ${es.length?`<table><thead><tr><th>Name</th><th class="n">Cost / hr</th><th class="n">Charge / hr</th><th></th></tr></thead><tbody>${es.map(e=>`<tr><td>${esc(e.name)}<div class="sub">${esc(e.role)}</div></td><td class="n">${gbp(e.rate)}</td><td class="n">${gbp(e.charge)}</td><td class="n"><button data-a="edit-engineers" data-id="${esc(e.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`:'<p class="sub">No engineers yet.</p>'}</div>
   <div class="card"><div class="sec"><h2 style="margin:0">Company & defaults</h2><button data-a="editCfg">Edit</button></div><table><tbody>
-   <tr><td class="sub">Company</td><td>${esc(c.company)}</td></tr><tr><td class="sub">Default markup</td><td>${esc(c.markup)}%</td></tr><tr><td class="sub">VAT rate</td><td>${esc(c.vat)}%</td></tr><tr><td class="sub">Payment terms</td><td>${esc(c.terms)} days</td></tr></tbody></table>
+   <tr><td class="sub">Company</td><td>${esc(c.company)}</td></tr><tr><td class="sub">Default markup</td><td>${esc(c.markup)}%</td></tr><tr><td class="sub">VAT rate</td><td>${esc(c.vat)}%</td></tr><tr><td class="sub">Payment terms</td><td>${esc(c.terms)} days</td></tr><tr><td class="sub">Job numbers</td><td>${esc(c.jobPrefix||'')}0001</td></tr><tr><td class="sub">PO numbers</td><td>${esc(c.poPrefix||'')}0001</td></tr></tbody></table>
    <h2 style="margin-top:22px">Sample data</h2><div class="acts" style="justify-content:flex-start"><button data-a="seed">Load sample data</button><button class="d" data-a="unseed">Remove sample data</button></div></div></div>`;
 }
 
@@ -624,7 +624,7 @@ function jobForm(id,pre){
    {k:'status',l:'Status',t:'select',o:JOB_ST},{k:'order',l:'Customer order no.'},{k:'due',l:'Target date',t:'date'},
    {k:'sale',l:'Sale price (£, ex VAT)',t:'number'},{k:'estMat',l:'Estimated materials (£)',t:'number'},{k:'estLab',l:'Estimated labour (£)',t:'number'},
    {k:'desc',l:'Description / scope',t:'area',full:1}],j,
-   async v=>{const d=Object.assign(strip(j),v);if(!id){d.no=nextNo('jobs','J-');d.created=today()}const nid=await save('jobs',id,d);if(!id){detail={t:'job',id:nid};jobTab='overview';render()}},
+   async v=>{const d=Object.assign(strip(j),v);if(!id){d.created=today()}const nid=await save('jobs',id,d);if(!id){detail={t:'job',id:nid};jobTab='overview';render()}},
    id?async()=>{await del('jobs',id);detail=null;render()}:null);
 }
 function custForm(id,then){
@@ -692,7 +692,7 @@ function viewInv(id){
   <div class="acts"><button class="sp" id="cpy">Copy as text</button>${i.status!=='Paid'?`<button data-a="markPaid" data-id="${esc(id)}">Mark paid</button>`:''}<button data-a="edit-invoices" data-id="${esc(id)}">Edit</button><button class="p" data-a="close">Close</button></div>`);
   $('#cpy').addEventListener('click',e=>navigator.clipboard.writeText(txt).then(()=>e.target.textContent='Copied',()=>e.target.textContent='Copy failed'));
 }
-function cfgForm(){const c=cfg();form('Company & defaults',[{k:'company',l:'Company name',req:1,full:1},{k:'markup',l:'Default markup %',t:'number'},{k:'vat',l:'VAT %',t:'number'},{k:'terms',l:'Payment terms (days)',t:'number'}],c,v=>save('config','main',Object.assign({},c,v)))}
+function cfgForm(){const c=cfg();form('Company & defaults',[{k:'company',l:'Company name',req:1,full:1},{k:'markup',l:'Default markup %',t:'number'},{k:'vat',l:'VAT %',t:'number'},{k:'terms',l:'Payment terms (days)',t:'number'},{k:'jobPrefix',l:'Job number prefix',req:1},{k:'poPrefix',l:'PO number prefix',req:1}],c,v=>save('config','main',Object.assign({},c,v)))}
 
 /* ---------- photos, visit notes, sign-off, job sheet ---------- */
 const fdt=s=>{if(!s)return '';const d=new Date(s);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
@@ -844,8 +844,8 @@ async function vSheet(jid,b){
   const body=`Hello${c.contact?' '+c.contact:''},\n\nPlease find attached the completed job sheet for ${j.no} – ${j.title}${j.site?' at '+j.site:''}.\n\nThank you,\n${cfg().company}`;
   const mail=email?`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`:'';
   b.innerHTML=`<button class="back" data-a="job" data-id="${esc(jid)}">‹ Back to job</button>
-  <div class="sheetbar noprint" style="margin-top:12px"><button class="p" data-a="print">Save as PDF / Print</button>
-   ${office&&so?`${mail?`<a class="no" style="padding:10px 4px" href="${esc(mail)}">Email ${esc(email)}</a>`:'<span class="sub">Add an email to this customer to email it.</span>'}<button data-a="markSent" data-id="${esc(so.id)}">${so.sent_at?'Sent '+fdt(so.sent_at):'Mark as sent'}</button>`:''}
+  <div class="sheetbar noprint" style="margin-top:12px"><button class="p" data-a="print" data-id="sheet|${esc(jid)}">Save as PDF / Print</button>
+   ${office&&so?`${mail?`<a class="no" style="padding:10px 4px" data-a="mailLog" data-id="sheet|${esc(jid)}|${esc(email)}" href="${esc(mail)}">Email ${esc(email)}</a>`:'<span class="sub">Add an email to this customer to email it.</span>'}<button data-a="markSent" data-id="${esc(so.id)}">${so.sent_at?'Sent '+fdt(so.sent_at):'Mark as sent'}</button>`:''}
    ${!so?'<span class="pill w">Not signed off yet</span>':''}</div>
   ${office&&so?'<p class="sub noprint" style="margin:-6px 0 14px">To email it: Save as PDF, then use the email link and attach the PDF.</p>':''}
   <article class="sheet">
@@ -865,6 +865,8 @@ async function vSheet(jid,b){
 }
 
 /* ---------- history timeline ---------- */
+function logEvent(job,quote,kind,msg){if(!job&&!quote)return;sb.rpc('log_event',{p_job:job||null,p_quote:quote||null,p_kind:kind,p_message:msg}).then(()=>{},()=>{})}
+function logPrint(t,x){if(t==='sheet')logEvent(x,null,'Print','Job sheet saved as PDF / printed');else if(t==='po'){const o=S.pos[x];if(o)logEvent(o.jobId,o.jobId?null:o.quoteId,'Print',`${o.no} saved as PDF / printed`)}}
 const TL_IC={mobile:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 3v15h10V4zm5 16.2a1 1 0 1 0 0 .01z"/></svg>',
  office:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6z"/></svg>',
  system:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-1-6h2l.5 2.6 2 .8 2.2-1.5 1.4 1.4-1.5 2.2.8 2 2.6.5v2l-2.6.5-.8 2 1.5 2.2-1.4 1.4-2.2-1.5-2 .8L13 22h-2l-.5-2.6-2-.8-2.2 1.5-1.4-1.4 1.5-2.2-.8-2L2 13v-2l2.6-.5.8-2-1.5-2.2 1.4-1.4 2.2 1.5 2-.8z"/></svg>'};
@@ -918,7 +920,7 @@ function vPODoc(id){
   const body=`Hello,\n\nPlease find attached purchase order ${o.no}${o.requiredBy?` (required by ${fd(o.requiredBy)})`:''}.\n\nPlease quote ${o.no} on your invoice${j?` and delivery note`:''}.\n\nThank you,\n${c.company}`;
   const mail=o.supplierEmail?`mailto:${encodeURIComponent(o.supplierEmail)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`:'';
   return `<button class="back" data-a="po" data-id="${esc(id)}">‹ Back to PO</button>
-  <div class="sheetbar noprint" style="margin-top:12px"><button class="p" data-a="print">Save as PDF / Print</button>${mail?`<a class="no" style="padding:10px 4px" href="${esc(mail)}">Email ${esc(o.supplierEmail)}</a>`:'<span class="sub">Add the supplier’s email to the PO to email it.</span>'}<button data-a="poSent" data-id="${esc(id)}">${o.sentAt?'Sent '+fdt(o.sentAt):'Mark as sent'}</button></div>
+  <div class="sheetbar noprint" style="margin-top:12px"><button class="p" data-a="print" data-id="po|${esc(id)}">Save as PDF / Print</button>${mail?`<a class="no" style="padding:10px 4px" data-a="mailLog" data-id="po|${esc(id)}|${esc(o.supplierEmail)}" href="${esc(mail)}">Email ${esc(o.supplierEmail)}</a>`:'<span class="sub">Add the supplier’s email to the PO to email it.</span>'}<button data-a="poSent" data-id="${esc(id)}">${o.sentAt?'Sent '+fdt(o.sentAt):'Mark as sent'}</button></div>
   <article class="sheet">
    <div class="sh">${logo}<div style="text-align:right"><h1>Purchase order</h1><div class="no">${esc(o.no||'')}</div></div></div>
    <div class="sb">
@@ -1167,7 +1169,8 @@ document.addEventListener('click',async e=>{
    delAtt:async()=>{if(!el.dataset.sure){el.dataset.sure=1;el.textContent='Sure?';return}el.disabled=true;try{await delAtt(id)}catch(x){note(x.message);el.disabled=false;return}const box=el.closest('.attbox');if(box)fillAtt(box)},
    vreport:()=>visitReport(id), jphotos:()=>jobPhotos(id), signoff:()=>signoff(id),
    sheet:()=>{closeModal();detail={t:'sheet',id};render()},
-   print:()=>window.print(),
+   print:()=>{const[t,x]=(id||'').split('|');logPrint(t,x);window.print()},
+   mailLog:()=>{const[t,x,to]=id.split('|');const o=t==='po'?S.pos[x]:null;logEvent(o?o.jobId:x,o&&!o.jobId?o.quoteId:null,'Email',o?`${o.no} email opened to ${to}`:`Job sheet email opened to ${to}`);location.href=el.href},
    delPhoto:async()=>{el.disabled=true;try{await delPhoto(id)}catch(x){note(x.message);el.disabled=false;return}el.closest('.ph>div')?.remove()},
    markSent:async()=>{el.disabled=true;const r=await sb.from('signoffs').update({sent_at:new Date().toISOString()}).eq('id',id).select(SO_COLS).single();if(r.error){note(friendly(r.error));el.disabled=false;return}const a=toApp('signoffs',r.data);S.signoffs[a.id]=a;el.textContent='Sent '+fdt(a.sentAt)},
    account:accountMenu, signout:async()=>{closeModal();await sb.auth.signOut()},

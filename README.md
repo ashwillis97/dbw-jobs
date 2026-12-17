@@ -26,8 +26,12 @@ Job management for DBW Contracting Ltd: quotes, jobs with live job costing, engi
 - POs linked to a job count as job costs (except Cancelled), reducing profit and margin. POs raised on a quote move to the job when the quote is accepted.
 - Branded PO document to save as PDF and email to the supplier; receipts and supplier invoices can be attached (never visible to engineers).
 
+## Numbering
+- Jobs: `DBW-0001`, POs: `DBW/PO-0001` (prefixes in Settings → Company & defaults, stored in `settings.job_prefix` / `po_prefix`). Quotes `Q-0001`, invoices `INV-0001`.
+
 ## History timeline
 - Every job and quote has a History log (office only), recorded by database triggers so engineer phone actions and office changes are always captured: status changes, engineers assigned, visits booked/changed/removed, visit notes, photos, time logged, costs, POs, invoices, files, signatures and job sheet sent.
+- Every field change is logged (old → new value; long text just says "updated"), plus deletes, and browser-only actions (job sheet / PO printed or saved as PDF, email opened) via the `log_event` function.
 - Each entry shows who, when, and whether it came from an engineer's phone, the office, or the system. A job's history includes its original quote.
 
 ## Files

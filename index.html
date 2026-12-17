@@ -324,7 +324,7 @@ const IC={
 const OFFICE_VIEWS=[['dashboard','Dashboard'],['jobs','Jobs'],['quotes','Quotes'],['schedule','Schedule'],['timesheets','Timesheets'],['invoices','Invoices'],['pos','POs'],['customers','Customers'],['settings','Settings']];
 const ENG_VIEWS=[['dashboard','Today'],['jobs','My jobs'],['schedule','Schedule'],['timesheets','Timesheets']];
 let VIEWS=OFFICE_VIEWS,poFlt='open';
-let view='dashboard',detail=null,jobTab='overview',q='',flt='open',wk=monday(today()),tsWk=monday(today());
+let view='dashboard',detail=null,jobTab='overview',q='',flt='all',wk=monday(today()),tsWk=monday(today());
 function monday(s){const d=pd(s);const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return ymd(d)}
 function drawNav(){
   $('#nt').innerHTML=VIEWS.map(([k,t])=>`<a href="#${k}" class="${k===view?'on':''}">${t}</a>`).join('');
@@ -353,7 +353,7 @@ function render(){drawNav();drawMe();
   const H={
    dashboard:`<div class="vh"><h1>Dashboard</h1><button class="p" data-a="newJob">New job</button><button data-a="newQuote">New quote</button></div>`,
    pos:`<div class="vh"><h1>Purchase orders</h1><input id="q" type="search" placeholder="Search POs, suppliers…" aria-label="Search purchase orders"><select id="flt2" aria-label="Filter"><option value="open">Open POs</option><option value="all">All POs</option>${PO_ST.map(s=>`<option>${s}</option>`).join('')}</select><button class="p" data-a="newPO">New PO</button></div>`,
-   jobs:`<div class="vh"><h1>Jobs</h1><input id="q" type="search" placeholder="Search jobs, customers…" aria-label="Search jobs"><select id="flt" aria-label="Filter"><option value="open">Open jobs</option><option value="all">All jobs</option>${JOB_ST.map(s=>`<option>${s}</option>`).join('')}</select><button class="p" data-a="newJob">New job</button></div>`,
+   jobs:`<div class="vh"><h1>Jobs</h1><input id="q" type="search" placeholder="Search jobs, customers…" aria-label="Search jobs"><select id="flt" aria-label="Filter"><option value="all">All jobs</option><option value="open">Open jobs</option>${JOB_ST.map(s=>`<option>${s}</option>`).join('')}</select><button class="p" data-a="newJob">New job</button></div>`,
    quotes:`<div class="vh"><h1>Quotes</h1><input id="q" type="search" placeholder="Search quotes…" aria-label="Search quotes"><button class="p" data-a="newQuote">New quote</button></div>`,
    schedule:`<div class="vh"><h1>Schedule</h1><button data-a="wk" data-id="-7" aria-label="Previous week">‹</button><button data-a="wk" data-id="0">This week</button><button data-a="wk" data-id="7" aria-label="Next week">›</button><button class="p" data-a="newVisit">Book visit</button></div>`,
    timesheets:`<div class="vh"><h1>Timesheets</h1><button data-a="tsw" data-id="-7" aria-label="Previous week">‹</button><button data-a="tsw" data-id="0">This week</button><button data-a="tsw" data-id="7" aria-label="Next week">›</button><button class="p" data-a="newTime">Log time</button></div>`,

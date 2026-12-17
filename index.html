@@ -228,7 +228,7 @@ const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,a
 const COLS=['customers','engineers','quotes','jobs','visits','timesheets','costs','invoices','config','profiles','signoffs','pos'];
 const S={};COLS.forEach(c=>S[c]={});
 const L=c=>Object.values(S[c]);
-const cfg=()=>Object.assign({markup:25,vat:20,terms:30,company:'DBW Contracting Ltd'},S.config.main||{});
+const cfg=()=>Object.assign({markup:25,vat:20,terms:30,labourCost:22,company:'DBW Contracting Ltd'},S.config.main||{});
 let user=null,prof=null,office=false,me='';
 
 /* app field <-> database column */
@@ -244,7 +244,7 @@ const FIELDS={
  timesheets:['jobId','engineerId','date','hours','rate','notes','sample'],
  costs:['jobId','kind','date','supplier','ref','amount','desc','sample'],
  invoices:['no','jobId','date','status','net','vat','terms','desc','paidDate','sample'],
- config:['company','markup','vat','terms','jobPrefix','poPrefix'],
+ config:['company','markup','vat','terms','jobPrefix','poPrefix','labourCost'],
  profiles:['email','name','role','engineerId'],
  pos:['no','supplier','supplierEmail','supplierRef','jobId','quoteId','date','requiredBy','deliverTo','status','lines','notes','sentAt','sample'],
  signoffs:['jobId','summary','customerName','customerUnavailable','unavailableReason','engineerName','signedAt','sentAt']};
@@ -586,7 +586,7 @@ function vSet(){
   <div class="grid2"><div class="card"><div class="sec"><h2 style="margin:0">Engineers</h2><button class="p" data-a="newEng">Add</button></div>
    ${es.length?`<table><thead><tr><th>Name</th><th class="n">Cost / hr</th><th class="n">Charge / hr</th><th></th></tr></thead><tbody>${es.map(e=>`<tr><td>${esc(e.name)}<div class="sub">${esc(e.role)}</div></td><td class="n">${gbp(e.rate)}</td><td class="n">${gbp(e.charge)}</td><td class="n"><button data-a="edit-engineers" data-id="${esc(e.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`:'<p class="sub">No engineers yet.</p>'}</div>
   <div class="card"><div class="sec"><h2 style="margin:0">Company & defaults</h2><button data-a="editCfg">Edit</button></div><table><tbody>
-   <tr><td class="sub">Company</td><td>${esc(c.company)}</td></tr><tr><td class="sub">Default markup</td><td>${esc(c.markup)}%</td></tr><tr><td class="sub">VAT rate</td><td>${esc(c.vat)}%</td></tr><tr><td class="sub">Payment terms</td><td>${esc(c.terms)} days</td></tr><tr><td class="sub">Job numbers</td><td>${esc(c.jobPrefix||'')}0001</td></tr><tr><td class="sub">PO numbers</td><td>${esc(c.poPrefix||'')}0001</td></tr></tbody></table>
+   <tr><td class="sub">Company</td><td>${esc(c.company)}</td></tr><tr><td class="sub">Default markup</td><td>${esc(c.markup)}%</td></tr><tr><td class="sub">VAT rate</td><td>${esc(c.vat)}%</td></tr><tr><td class="sub">Payment terms</td><td>${esc(c.terms)} days</td></tr><tr><td class="sub">Default labour cost</td><td>${gbp(c.labourCost)}/hr</td></tr><tr><td class="sub">Job numbers</td><td>${esc(c.jobPrefix||'')}0001</td></tr><tr><td class="sub">PO numbers</td><td>${esc(c.poPrefix||'')}0001</td></tr></tbody></table>
    <h2 style="margin-top:22px">Sample data</h2><div class="acts" style="justify-content:flex-start"><button data-a="seed">Load sample data</button><button class="d" data-a="unseed">Remove sample data</button></div></div></div>`;
 }
 
@@ -697,7 +697,7 @@ function viewInv(id){
   <div class="acts"><button class="sp" id="cpy">Copy as text</button>${i.status!=='Paid'?`<button data-a="markPaid" data-id="${esc(id)}">Mark paid</button>`:''}<button data-a="edit-invoices" data-id="${esc(id)}">Edit</button><button class="p" data-a="close">Close</button></div>`);
   $('#cpy').addEventListener('click',e=>navigator.clipboard.writeText(txt).then(()=>e.target.textContent='Copied',()=>e.target.textContent='Copy failed'));
 }
-function cfgForm(){const c=cfg();form('Company & defaults',[{k:'company',l:'Company name',req:1,full:1},{k:'markup',l:'Default markup %',t:'number'},{k:'vat',l:'VAT %',t:'number'},{k:'terms',l:'Payment terms (days)',t:'number'},{k:'jobPrefix',l:'Job number prefix',req:1},{k:'poPrefix',l:'PO number prefix',req:1}],c,v=>save('config','main',Object.assign({},c,v)))}
+function cfgForm(){const c=cfg();form('Company & defaults',[{k:'company',l:'Company name',req:1,full:1},{k:'markup',l:'Default markup %',t:'number'},{k:'vat',l:'VAT %',t:'number'},{k:'terms',l:'Payment terms (days)',t:'number'},{k:'labourCost',l:'Default labour cost (£/hr)',t:'number'},{k:'jobPrefix',l:'Job number prefix',req:1},{k:'poPrefix',l:'PO number prefix',req:1}],c,v=>save('config','main',Object.assign({},c,v)))}
 
 /* ---------- photos, visit notes, sign-off, job sheet ---------- */
 const fdt=s=>{if(!s)return '';const d=new Date(s);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
@@ -1081,7 +1081,7 @@ function accountMenu(){
 /* quote editor */
 function quoteForm(id){
   if(!L('customers').length){custForm(null,()=>quoteForm(id));return}
-  const x=id?JSON.parse(JSON.stringify(S.quotes[id])):{status:'Draft',date:today(),markup:cfg().markup,lines:[{type:'Labour',desc:'',qty:8,cost:+(L('engineers')[0]?.rate||30),sell:+(L('engineers').find(e=>e.charge)?.charge||45)},{type:'Materials',desc:'',qty:1,cost:0}]};
+  const x=id?JSON.parse(JSON.stringify(S.quotes[id])):{status:'Draft',date:today(),markup:cfg().markup,lines:[{type:'Labour',desc:'',qty:8,cost:+cfg().labourCost,sell:+(L('engineers').find(e=>e.charge)?.charge||45)},{type:'Materials',desc:'',qty:1,cost:0}]};
   delete x.id;
   const line=(l,i)=>`<div class="li" data-i="${i}"><label class="lf"><span class="ml">Type</span><select data-k="type" aria-label="Line type">${['Labour','Materials','Plant hire','Subcontractor','Other'].map(t=>`<option${t===l.type?' selected':''}>${t}</option>`).join('')}</select></label><label class="lf ld"><span class="ml">Description</span><input data-k="desc" value="${esc(l.desc)}" placeholder="Description" aria-label="Description"></label><label class="lf"><span class="ml">Qty</span><input data-k="qty" type="number" step="any" inputmode="decimal" value="${esc(l.qty)}" aria-label="Quantity"></label><label class="lf"><span class="ml">Cost £</span><input data-k="cost" type="number" step="any" inputmode="decimal" value="${esc(l.cost)}" aria-label="Unit cost £" title="Cost to DBW per unit"></label><label class="lf"><span class="ml">Charge £</span><input data-k="sell" type="number" step="any" inputmode="decimal" value="${l.type==='Labour'?esc(l.sell??''):''}" aria-label="Charge-out £ per unit" title="${l.type==='Labour'?'Charge-out rate per unit':'Cost plus markup'}"${l.type==='Labour'?'':' disabled'}></label><button type="button" data-rm="${i}" aria-label="Remove line">×</button></div>`;
   openModal(`<h2>${id?'Edit '+esc(x.no):'New quote'}</h2><form id="qf"><div class="fg">
@@ -1102,7 +1102,7 @@ function quoteForm(id){
   const box=$('#lines');watchFiles('q_att');const ab=$('#qf .attbox');if(ab)fillAtt(ab);
   const read=()=>{x.markup=+$('#q_mk').value||0;x.price=+$('#q_pr').value||0;const m=x.markup/100;
     x.lines=[...box.querySelectorAll('.li')].map(r=>{const t=r.querySelector('[data-k=type]').value,s=r.querySelector('[data-k=sell]'),o={type:t,desc:r.querySelector('[data-k=desc]').value.trim(),qty:+r.querySelector('[data-k=qty]').value||0,cost:+r.querySelector('[data-k=cost]').value||0};
-      if(t==='Labour'){if(s.disabled){s.disabled=false;s.value=+(L('engineers').find(e=>e.charge)?.charge||(o.cost*(1+m)).toFixed(2));s.title='Charge-out rate per unit'}o.sell=s.value===''?null:+s.value}
+      if(t==='Labour'){if(s.disabled){const c=r.querySelector('[data-k=cost]');if(!(+c.value)){c.value=+cfg().labourCost;o.cost=+c.value}s.disabled=false;s.value=+(L('engineers').find(e=>e.charge)?.charge||(o.cost*(1+m)).toFixed(2));s.title='Charge-out rate per unit'}o.sell=s.value===''?null:+s.value}
       else{s.disabled=true;s.title='Cost plus markup';s.value=(o.cost*(1+m)).toFixed(2)}
       return o})};
   const tot=()=>{read();const t=quoteTot(x);$('#qtot').innerHTML=`<span>Cost <b>${gbp(t.cost)}</b></span><span>Price <b>${gbp(t.sell)}</b></span>${x.price>0&&Math.abs(t.listed-t.sell)>.005?`<span>Lines total <b>${gbp(t.listed)}</b></span>`:''}<span>Profit <b>${gbp(t.profit)}</b></span><span>Margin <b class="mg ${mgClass(t.margin)}">${pct(t.margin)}</b></span>`};

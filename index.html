@@ -114,6 +114,9 @@ a.no{border-bottom:2px solid var(--gold)}
 .fg label>span{text-transform:none;letter-spacing:0}
 .fg input,.fg select,.fg textarea,.li input,.li select{font-size:16px;font-weight:400;text-transform:none;letter-spacing:0;padding:9px 10px;border:2px solid var(--line);border-radius:0;background:var(--card);color:var(--ink);min-height:44px;width:100%}
 .fg input:focus,.fg select:focus,.fg textarea:focus,.li input:focus,.li select:focus{border-color:var(--ink);outline:0}
+input[type=date],input[type=time],input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;box-sizing:border-box;display:block;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
+.fg label,.fg>*{min-width:0}
 .fg textarea{min-height:84px;resize:vertical}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;justify-content:flex-end}.acts .sp{margin-right:auto}
 .err{color:var(--bad);font-size:13px;font-weight:600;margin-top:8px}

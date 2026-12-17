@@ -7,7 +7,7 @@ Job management for DBW Contracting Ltd: quotes, jobs with live job costing, engi
 
 ## Access
 - **Office** logins see everything.
-- **Engineer** logins see only jobs they are assigned to, their visits and their own timesheets. No prices, margins or invoices. This is enforced by row-level security in the database, not just hidden in the app.
+- **Engineer** logins see only jobs they are assigned to, their own visits (not other engineers') and their own timesheets. No prices, margins or invoices. This is enforced by row-level security in the database, not just hidden in the app.
 - Office users add, reset and remove logins in **Settings → Logins** (via the `manage-user` edge function).
 
 ## Files

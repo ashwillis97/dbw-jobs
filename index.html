@@ -65,6 +65,14 @@ main{max-width:1240px;margin:auto;padding:24px 16px 24px}
 .kpis>.kpi{border:0;border-right:1px solid var(--line)}.kpis>.kpi:last-child{border-right:0}
 .kpi span{color:var(--mut);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .mic{display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:38px;padding:6px 12px;font-size:12px}.mic.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.st{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 16px;font-size:14px;line-height:1.35}.st button{flex:none;min-height:38px;padding:6px 14px;font-size:12px}
+.st.clk{background:var(--gold);color:#17212d}.st.clk button{background:#17212d;border-color:#17212d;color:#fff}
+.st.off{background:#555e69;color:#fff}.st.bad{background:var(--bad);color:#fff}.st.bad button{background:transparent;border-color:#fff;color:#fff}
+.vacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.dir,.vacts button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px;font:700 12px var(--head);text-transform:uppercase;letter-spacing:.04em;border:2px solid var(--ink);color:var(--ink);text-decoration:none;background:transparent}
+.dir svg{color:var(--gold)}
+.clock{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}.clock.on{border-left:4px solid var(--gold)}
+.clock big{display:block;font:700 22px/1.2 var(--head);font-variant-numeric:tabular-nums}
 .vrow{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}.vrow:last-child{border-bottom:0}
 .vtime{flex:0 0 62px;font:700 18px/1.2 var(--head);font-variant-numeric:tabular-nums}.vtime span{display:block;font-size:13px;font-weight:400;color:var(--mut)}
 .vbody{flex:1;min-width:0}.vtitle{font:700 17px/1.25 var(--head);margin-bottom:6px}.vno{font-weight:400;font-size:13px;color:var(--mut);white-space:nowrap}
@@ -104,6 +112,7 @@ a.no{border-bottom:2px solid var(--gold)}
 .lg .ok{color:var(--good);font-size:13px;font-weight:600;margin-top:8px}
 </style>
 <div id="login" hidden><div class="lg"><div class="lh"><svg viewBox="-3 -5 450 124" aria-hidden="true"><path fill="#b7873d" d="M47.7 0 0 47.7v17L47.7 17zM52.3 0 100 47.7v17L52.3 17z"/><path fill="currentColor" d="M47.7 25.5 0 73.2v17l47.7-47.7zM52.3 25.5 100 73.2v17L52.3 42.5zM47.7 51 0 98.7v17L47.7 68zM52.3 51 100 98.7v17L52.3 68z"/><text x="160" y="75" fill="currentColor" font-family="Archivo,'Arial Black',system-ui,sans-serif" font-weight="800" font-size="107" style="font-stretch:125%" textLength="284" lengthAdjust="spacingAndGlyphs">DBW</text><text x="160" y="116" fill="currentColor" font-family="Archivo,Arial,system-ui,sans-serif" font-weight="600" font-size="20" style="font-stretch:125%" textLength="284" lengthAdjust="spacing">CONTRACTING</text></svg></div><div id="lgBody"></div></div></div>
+<div id="status" aria-live="polite"></div>
 <main id="main"><p class="sub">Loading DBW Jobs…</p></main>
 <footer class="pb noprint" id="pb">Powered by <b>OneYard</b></footer>
 
@@ -259,7 +268,7 @@ const FIELDS={
  jobs:['no','title','customerId','site','status','order','due','sale','estMat','estLab','desc','team','quoteId','created','sample','workSummary'],
  quotes:['no','title','customerId','site','date','status','markup','price','lines','notes','jobId','sample'],
  visits:['jobId','engineerId','date','start','end','notes','report','reportAt','sample'],
- timesheets:['jobId','engineerId','date','hours','rate','notes','sample'],
+ timesheets:['jobId','engineerId','date','hours','rate','notes','sample','clockIn','clockOut','breakMins'],
  costs:['jobId','kind','date','supplier','ref','amount','desc','sample'],
  invoices:['no','jobId','date','status','net','vat','terms','desc','paidDate','sample'],
  config:['company','address','markup','vat','terms','jobPrefix','poPrefix','labourCost'],
@@ -287,6 +296,9 @@ function friendly(e){
   return m}
 async function save(col,id,data){
   const t=tbl(col),d=toDb(col,data);
+  if(!office&&col==='timesheets'){const nid=id||crypto.randomUUID();
+    const res=await send(id?{k:'upd',t,id,patch:d,label:'Time'}:{k:'ins',t,row:Object.assign({id:nid},d),label:'Time'});
+    S[col][nid]=Object.assign({id:nid,rate:0},S[col][nid]||{},data);if(res.queued){pendTS[nid]=S[col][nid];savePend()}refresh();return nid}
   let r;
   if(col==='config')r=await sb.from(t).update(d).eq('id','main').select().single();
   else if(id)r=await sb.from(t).update(d).eq('id',id).select().single();
@@ -396,7 +408,7 @@ function render(){drawNav();drawMe();
   const fi=$('#flt');if(fi){fi.value=flt;fi.addEventListener('change',e=>{flt=e.target.value;renderBody()})}
   renderBody();
 }
-function renderBody(){const b=$('#body');if(!b)return;
+function renderBody(){drawStatus();const b=$('#body');if(!b)return;
   if(!prof){b.innerHTML='';return}
   if(detail){if(detail.t==='sheet'){if(b.dataset.sheet!==detail.id){b.dataset.sheet=detail.id;vSheet(detail.id,b)}return}
     if(detail.t==='podoc'){b.innerHTML=vPODoc(detail.id);b.querySelectorAll('.attbox').forEach(fillAtt);return}
@@ -456,7 +468,7 @@ function vJob(id){
    overview:`<div class="grid2"><div><h3 style="font-size:13px;margin-bottom:8px;color:var(--mut)">Job details</h3><table><tbody>
      <tr><td class="sub">Customer</td><td>${esc(c.name)}${c.phone?`<div class="sub">${esc(c.phone)}</div>`:''}</td></tr>
      <tr><td class="sub">Engineers</td><td>${teamOf(j).map(e=>esc(eng(e).name)).join(', ')||'<span class="sub">None assigned</span>'}</td></tr>
-     <tr><td class="sub">Site</td><td>${esc(j.site||c.address||'')}</td></tr>
+     <tr><td class="sub">Site</td><td>${esc(j.site||c.address||'')}${dirLink(j,c)?`<div style="margin-top:8px">${dirLink(j,c)}</div>`:''}</td></tr>
      <tr><td class="sub">Order no.</td><td>${esc(j.order||'–')}</td></tr>
      <tr><td class="sub">Target date</td><td>${fd(j.due)||'–'}</td></tr>
      ${qt?`<tr><td class="sub">From quote</td><td><a href="#" data-a="quote" data-id="${esc(qt.id)}" class="no">${esc(qt.no)}</a></td></tr>`:''}
@@ -472,7 +484,7 @@ function vJob(id){
    signoff:soTab(id),
    history:`<h2 style="margin-bottom:12px">History</h2>${histBox(id,j.quoteId)}`,
    files:`<div class="sec"><h2 style="margin:0">Attachments</h2><button class="p" data-a="addAtt" data-id="j:${esc(id)}">Add files</button></div><div class="attbox" data-key="j:${esc(id)}"><p class="sub">Loading…</p></div>`,
-   time:labBy(f)+sec('Labour','newTime',f.ts.sort((a,b)=>b.date.localeCompare(a.date)),['Date','Engineer','Hours','Cost','Notes'],t=>[fd(t.date),esc(eng(t.engineerId).name),`<span class="n">${(+t.hours).toFixed(2)}</span>`,gbp(t.hours*t.rate),esc(t.notes)],'timesheets',`${f.hours.toFixed(2)} hrs · ${gbp(f.labour)}`),
+   time:labBy(f)+sec('Labour','newTime',f.ts.sort((a,b)=>b.date.localeCompare(a.date)),['Date','Engineer','Hours','Cost','Notes'],t=>[fd(t.date),esc(eng(t.engineerId).name),`<span class="n">${hrsTxt(t)}</span>`,gbp(t.hours*t.rate),esc(t.notes)],'timesheets',`${f.hours.toFixed(2)} hrs · ${gbp(f.labour)}`),
    costs:poBlock({jobId:id},f.pos,'')+billBlock(id,f.bills)+sec('Other materials & costs','newCost',f.cs.sort((a,b)=>b.date.localeCompare(a.date)),['Date','Type','Supplier','Description','Amount'],x=>[fd(x.date),esc(x.kind),esc(x.supplier),esc(x.desc)+(x.ref?`<div class="sub">Ref ${esc(x.ref)}</div>`:''),gbp(x.amount)],'costs',gbp(f.materials+f.sub+f.other)),
    invoices:sec('Invoices','newInv',f.inv.sort(byNo),['Invoice','Date','Status','Net','Gross'],i=>[`<span class="no">${esc(i.no)}</span>`,fd(i.date),pill(invSt(i)),gbp(i.net),gbp(i.net*(1+i.vat/100))],'invoices',`${gbp(f.invoiced)} of ${gbp(f.sale)} invoiced`)
   };
@@ -496,6 +508,102 @@ function sec(title,act,rows,heads,cells,col,extra){
 
 /* ---------- engineer views ---------- */
 const nextVisit=j=>L('visits').filter(v=>v.jobId===j.id&&v.date>=today()).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))[0];
+/* ---------- directions ---------- */
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const PC_RE=/[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}/i;
+function siteAddr(j,c){const s=(j?.site||'').trim(),a=(c?.address||'').trim();return PC_RE.test(s)||!a?s:a}
+const mapsUrl=q=>(q=encodeURIComponent(q),isIOS?`https://maps.apple.com/?daddr=${q}`:`https://www.google.com/maps/dir/?api=1&destination=${q}`);
+const NAV_SVG='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M21.7 11.3 12.7 2.3a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5z"/></svg>';
+const dirLink=(j,c)=>{const q=siteAddr(j,c);return q?`<a class="dir" href="${esc(mapsUrl(q))}" target="_blank" rel="noopener">${NAV_SVG}<span>Directions</span></a>`:''};
+
+/* ---------- clock in / out ---------- */
+const openClock=()=>L('timesheets').find(t=>t.engineerId===me&&t.clockIn&&!t.clockOut);
+const hm=iso=>iso?new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
+const since=iso=>{const m=Math.max(0,Math.round((Date.now()-new Date(iso))/60000));return m<60?m+'m':Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};
+const hrsTxt=t=>t.clockIn&&!t.clockOut?'<span class="pill w">On site</span>':(+t.hours).toFixed(2);
+let pendTS={};try{pendTS=JSON.parse(localStorage.getItem('oy_pend')||'{}')}catch(e){}
+const savePend=()=>{try{localStorage.setItem('oy_pend',JSON.stringify(pendTS))}catch(e){}};
+async function clockIn(jid){
+  const o=openClock();if(o){note(`You’re already clocked in on ${S.jobs[o.jobId]?.no||'another job'}. Clock out first.`);return}
+  const now=new Date(),id=crypto.randomUUID();
+  const row={id,job_id:jid,engineer_id:me,date:today(),hours:0,clock_in:now.toISOString()};
+  const a=Object.assign(toApp('timesheets',row),{rate:0});S.timesheets[id]=a;pendTS[id]=a;savePend();refresh();
+  try{await send({k:'ins',t:'timesheets',row,label:'Clock in'})}catch(x){delete S.timesheets[id];delete pendTS[id];savePend();refresh();note(x.message)}
+}
+function clockOutForm(tid){
+  const t=S.timesheets[tid];if(!t)return;const j=S.jobs[t.jobId];const toHM=d=>d.toTimeString().slice(0,5);
+  openModal(`<h2>Clock out</h2><p class="sub" style="margin:-8px 0 14px">${esc(j?.no||'')} ${esc(j?.title||'')} · ${fd(t.date)}</p><form id="cof"><div class="fg">
+   <label>Started<input id="co_s" type="time" value="${toHM(new Date(t.clockIn))}"></label><label>Finished<input id="co_f" type="time" value="${toHM(new Date())}"></label>
+   <label>Break (mins)<input id="co_b" type="number" inputmode="numeric" min="0" step="5" value="${+t.breakMins||0}"></label><label class="full">Work done<textarea id="co_n">${esc(t.notes)}</textarea></label></div>
+   <div class="tot" id="co_t"></div><div class="err" id="ferr"></div><div class="acts"><button type="button" data-a="close">Cancel</button><button class="p" type="submit">Clock out</button></div></form>`);
+  const calc=()=>{const a=new Date(t.date+'T'+($('#co_s').value||'00:00')),b=new Date(t.date+'T'+($('#co_f').value||'00:00'));if(b<a)b.setDate(b.getDate()+1);
+    const br=Math.max(0,+$('#co_b').value||0);return {a,b,br,h:Math.max(0,Math.round(((b-a)/60000-br)/15)/4)}};
+  const show=()=>{const c=calc();$('#co_t').innerHTML=`<span>Hours worked <b>${c.h.toFixed(2)}</b></span>`};show();$('#cof').addEventListener('input',show);
+  $('#cof').addEventListener('submit',async e=>{e.preventDefault();const c=calc(),err=$('#ferr');if(!c.h){err.textContent='Check the start and finish times.';return}
+    const patch={clock_in:c.a.toISOString(),clock_out:c.b.toISOString(),hours:c.h,break_mins:c.br,notes:$('#co_n').value.trim()||null};
+    const btn=e.submitter;btn.disabled=true;
+    try{await send({k:'upd',t:'timesheets',id:tid,patch,label:'Clock out'})}catch(x){err.textContent=x.message;btn.disabled=false;return}
+    Object.assign(S.timesheets[tid],{clockIn:patch.clock_in,clockOut:patch.clock_out,hours:c.h,breakMins:c.br,notes:patch.notes||''});
+    if(pendTS[tid]){pendTS[tid]=S.timesheets[tid];savePend()}
+    closeModal();refresh()});
+}
+function clockCard(j){
+  if(['Complete','Invoiced','Closed'].includes(j.status))return '';
+  const o=openClock();
+  if(o&&o.jobId===j.id)return `<div class="card clock on"><div><span class="sub">Clocked in at ${hm(o.clockIn)}</span><big>${since(o.clockIn)} on site</big></div><button class="p" data-a="clockOut" data-id="${esc(o.id)}">Clock out</button></div>`;
+  if(o)return `<div class="card clock"><div class="sub">You’re clocked in on ${esc(S.jobs[o.jobId]?.no||'another job')}. Clock out there before starting this one.</div><button data-a="clockOut" data-id="${esc(o.id)}">Clock out</button></div>`;
+  return `<div class="card clock"><div><big>Arrived on site?</big><span class="sub">Clock in now and your hours are worked out when you clock out.</span></div><button class="p" data-a="clockIn" data-id="${esc(j.id)}">Clock in</button></div>`;
+}
+
+/* ---------- weak signal: save on the phone, upload when back online ---------- */
+const OB=(()=>{let dbp;const db=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open('oneyard',1);r.onupgradeneeded=()=>r.result.createObjectStore('outbox',{autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+  const tx=async(mode,f)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('outbox',mode),q=f(t.objectStore('outbox'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})};
+  return {add:o=>tx('readwrite',s=>s.add(o)),count:()=>tx('readonly',s=>s.count()),del:k=>tx('readwrite',s=>s.delete(k)),
+    first:async()=>{const d=await db();return new Promise((ok,no)=>{const r=d.transaction('outbox').objectStore('outbox').openCursor();r.onsuccess=()=>ok(r.result?{key:r.result.key,op:r.result.value}:null);r.onerror=()=>no(r.error)})}}})();
+let obN=0,obFailed=[],flushing=false;
+const isNet=e=>!navigator.onLine||/fetch|network|load failed|timed? ?out|offline|aborted/i.test(String(e?.message||e||''))||e?.status===0;
+const isAuth=e=>/JWT|session|token|401/i.test(String(e?.message||''))||e?.status===401;
+async function runOp(o){
+  let r;
+  if(o.k==='rpc')r=await sb.rpc(o.name,o.args);
+  else if(o.k==='ins'){r=await sb.from(o.t).insert(o.row);if(r.error?.code==='23505')r={}}
+  else if(o.k==='upd')r=await sb.from(o.t).update(o.patch).eq('id',o.id);
+  else if(o.k==='photo'){const up=await sb.storage.from('job-photos').upload(o.path,o.blob,{contentType:'image/jpeg',upsert:true});
+    if(up.error)r=up;else{r=await sb.from('job_photos').insert({job_id:o.jid,visit_id:o.vid||null,path:o.path,engineer_id:o.eng||null});if(r.error?.code==='23505')r={}}}
+  if(r&&r.error)throw r.error;
+  return r?.data;
+}
+async function send(o){
+  o.uid=user?.id;
+  let n=0;try{n=await OB.count()}catch(e){}
+  if(navigator.onLine&&!n){try{return {data:await runOp(o)}}catch(e){if(!isNet(e))throw new Error(friendly(e))}}
+  try{await OB.add(o)}catch(e){throw new Error('No signal, and this phone couldn’t store the change. Try again when you have signal.')}
+  await refreshStatus();return {queued:true};
+}
+async function flush(){
+  if(flushing||!navigator.onLine||!prof)return;flushing=true;let did=0;
+  try{for(;;){const it=await OB.first();if(!it)break;
+      if(it.op.uid&&user&&it.op.uid!==user.id){await OB.del(it.key);continue}
+      try{await runOp(it.op)}catch(e){if(isNet(e)||isAuth(e))break;obFailed.push((it.op.label||'A change')+': '+friendly(e))}
+      await OB.del(it.key);did++;await refreshStatus()}
+  }catch(e){}finally{flushing=false}
+  await refreshStatus();
+  if(did&&!obN){pendTS={};savePend();Object.keys(PC||{}).forEach(k=>delete PC[k]);try{await loadAll();refresh()}catch(e){}}
+}
+async function refreshStatus(){try{obN=await OB.count()}catch(e){}drawStatus()}
+function drawStatus(){const s=$('#status');if(!s)return;let x='';
+  if(prof&&!office){const t=openClock();if(t){const j=S.jobs[t.jobId];x+=`<div class="st clk"><span><b>Clocked in</b> · ${esc(j?.no||'')} · since ${hm(t.clockIn)} (${since(t.clockIn)})</span><button data-a="clockOut" data-id="${esc(t.id)}">Clock out</button></div>`}}
+  if(prof&&(!navigator.onLine||obN))x+=`<div class="st off"><span>${!navigator.onLine?'<b>No signal.</b> ':''}${obN?`${obN} change${obN===1?'':'s'} saved on this phone${navigator.onLine?', uploading as soon as there’s signal…':', will upload when you’re back online.'}`:'Anything you save will upload when you’re back online.'}</span></div>`;
+  if(obFailed.length)x+=`<div class="st bad"><span>${obFailed.length===1?'A change':obFailed.length+' changes'} couldn’t be saved. ${esc(obFailed[0])}</span><button data-a="obClear">OK</button></div>`;
+  if(s.innerHTML!==x)s.innerHTML=x}
+addEventListener('online',()=>{refreshStatus();flush()});addEventListener('offline',refreshStatus);
+setInterval(()=>{drawStatus();flush()},30000);
+const SNAP='oy_snap';
+function saveSnap(){if(office||!user)return;try{localStorage.setItem(SNAP,JSON.stringify({uid:user.id,prof,at:Date.now(),S:{jobs:S.jobs,visits:S.visits,timesheets:S.timesheets,signoffs:S.signoffs,engineers:S.engineers}}))}catch(e){}}
+function useSnap(uid){try{const s=JSON.parse(localStorage.getItem(SNAP)||'null');if(!s||(uid&&s.uid!==uid))return false;
+  prof=s.prof;office=false;me=prof.engineerId||'';VIEWS=ENG_VIEWS;Object.assign(S,s.S);Object.assign(S.timesheets,pendTS);
+  $('#login').hidden=true;drawMe();note2('');route();refreshStatus();return true}catch(e){return false}}
+
 const PIN='<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
         WHO='<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v4h4a1 1 0 0 1 1 1v11h-6v-4h-4v4zm3-13v2h2V8zm4 0v2h2V8zm-4 4v2h2v-2zm4 0v2h2v-2z"/></svg>';
 const USR='<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5z"/></svg>';
@@ -506,7 +614,8 @@ function visitBlock(v,o={}){const j=S.jobs[v.jobId];const c=j?custOf(j):{};
         ${o.eng?`<div class="vline">${USR}<span>${esc(eng(v.engineerId).name||'Unassigned')}${!office&&v.engineerId===me?' (you)':''}</span></div>`:''}
         ${c.name?`<div class="vline">${WHO}<span>${esc(c.name)}</span></div>`:''}
         ${j?.site?`<div class="vline">${PIN}<span>${esc(j.site)}</span></div>`:''}
-        ${v.notes?`<div class="vtask"><b>Task</b>${esc(v.notes)}</div>`:''}</div></div>`}
+        ${v.notes?`<div class="vtask"><b>Task</b>${esc(v.notes)}</div>`:''}
+        ${(()=>{const d=dirLink(j,c),ci=o.today&&!office&&j&&!openClock()&&!['Complete','Invoiced','Closed'].includes(j.status)?`<button data-a="clockIn" data-id="${esc(j.id)}">Clock in</button>`:'';return d||ci?`<div class="vacts">${ci}${d}</div>`:''})()}</div></div>`}
 function vDashEng(){
   const vs=L('visits').filter(v=>v.engineerId===me&&v.date>=today()&&v.date<=addDays(today(),6)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
   const td=vs.filter(v=>v.date===today()),up=vs.filter(v=>v.date!==today());
@@ -514,7 +623,7 @@ function vDashEng(){
   const row=v=>visitBlock(v);
   const byDay={};up.forEach(v=>(byDay[v.date]=byDay[v.date]||[]).push(v));
   return `<div class="kpis"><div class="card kpi"><span>Visits today</span><b>${td.length}</b></div><div class="card kpi"><span>My open jobs</span><b>${L('jobs').filter(j=>!['Complete','Invoiced','Closed'].includes(j.status)).length}</b></div><div class="card kpi"><span>Hours this week</span><b>${hrs.toFixed(1)}</b></div></div>
-  <div class="card"><h2>Today</h2>${td.length?td.map(row).join(''):'<p class="sub">Nothing booked for you today.</p>'}</div>
+  <div class="card"><h2>Today</h2>${td.length?td.map(v=>visitBlock(v,{today:true})).join(''):'<p class="sub">Nothing booked for you today.</p>'}</div>
   <div class="card" style="margin-top:20px"><h2>Next 7 days</h2>${up.length?Object.keys(byDay).map(d=>`<h3 class="vday">${pd(d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}</h3>${byDay[d].map(row).join('')}`).join(''):'<p class="sub">Nothing else booked this week.</p>'}</div>`;
 }
 function vJobsEng(){
@@ -537,11 +646,12 @@ function vJobEng(id){
   return `<button class="back" data-a="back">‹ My jobs</button>
   <div class="jh"><div><span class="no" style="font-size:14px;color:var(--gold)">${esc(j.no)}</span> ${pill(j.status)}<h1>${esc(j.title||'Job')}</h1><div class="sub">${esc(c.name)}${j.site?' · '+esc(j.site):''}</div></div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${so?`<button data-a="sheet" data-id="${esc(id)}">View job sheet</button>`:''}${['Complete','Invoiced','Closed'].includes(j.status)?'':stb('In progress')+stb('On hold')+`<button data-a="signoff" data-id="${esc(id)}">Complete &amp; sign off</button>`}<button class="p" data-a="newTime" data-id="${esc(id)}">Log time</button></div></div>
+  ${clockCard(j)}
   <div class="grid2"><div class="card"><h2>Site & contact</h2><table><tbody>
    <tr><td class="sub">Customer</td><td>${esc(c.name)}</td></tr>
    ${c.contact?`<tr><td class="sub">Contact</td><td>${esc(c.contact)}</td></tr>`:''}
    ${c.phone?`<tr><td class="sub">Phone</td><td>${tel?`<a class="no" href="tel:${esc(tel)}">${esc(c.phone)}</a>`:esc(c.phone)}</td></tr>`:''}
-   <tr><td class="sub">Site</td><td>${esc(j.site||c.address||'')}</td></tr>
+   <tr><td class="sub">Site</td><td>${esc(j.site||c.address||'')}${dirLink(j,c)?`<div style="margin-top:8px">${dirLink(j,c)}</div>`:''}</td></tr>
    ${j.order?`<tr><td class="sub">Order no.</td><td>${esc(j.order)}</td></tr>`:''}
    ${j.due?`<tr><td class="sub">Target date</td><td>${fd(j.due)}</td></tr>`:''}
    <tr><td class="sub">Team</td><td>${teamOf(j).map(e=>esc(eng(e).name)).join(', ')}</td></tr></tbody></table></div>
@@ -596,10 +706,10 @@ function vTime(){
   const byE={};ts.forEach(t=>{const k=t.engineerId||'';(byE[k]=byE[k]||{h:0,c:0});byE[k].h+=+t.hours;byE[k].c+=t.hours*t.rate});
   if(!office)return `<p class="sub" style="margin-top:-8px">Week of ${fd(tsWk)} – ${fd(end)}</p>
   <div class="kpis"><div class="card kpi"><span>My hours this week</span><b>${sum(mine,t=>t.hours).toFixed(1)}</b></div></div>
-  <div class="card">${mine.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Job</th><th class="n">Hours</th><th></th></tr></thead><tbody>${mine.map(t=>`<tr><td>${fd(t.date)}</td><td><a href="#" class="no" data-a="job" data-id="${esc(t.jobId)}">${esc(S.jobs[t.jobId]?.no||'Job')}</a> ${esc(S.jobs[t.jobId]?.title||'')}<div class="sub">${esc(t.notes)}</div></td><td class="n">${(+t.hours).toFixed(2)}</td><td class="n"><button data-a="edit-timesheets" data-id="${esc(t.id)}">Edit</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">No time logged this week.</p>'}</div>`;
+  <div class="card">${mine.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Job</th><th class="n">Hours</th><th></th></tr></thead><tbody>${mine.map(t=>`<tr><td>${fd(t.date)}</td><td><a href="#" class="no" data-a="job" data-id="${esc(t.jobId)}">${esc(S.jobs[t.jobId]?.no||'Job')}</a> ${esc(S.jobs[t.jobId]?.title||'')}<div class="sub">${esc(t.notes)}</div></td><td class="n">${hrsTxt(t)}</td><td class="n"><button data-a="edit-timesheets" data-id="${esc(t.id)}">Edit</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">No time logged this week.</p>'}</div>`;
   return `<p class="sub" style="margin-top:-8px">Week of ${fd(tsWk)} – ${fd(end)}</p>
   <div class="kpis">${Object.entries(byE).map(([k,v])=>`<div class="card kpi"><span>${esc(eng(k).name)}</span><b>${v.h.toFixed(1)} hrs</b><em>${gbp(v.c)} labour cost</em></div>`).join('')||'<div class="card kpi"><span>Hours this week</span><b>0</b></div>'}</div>
-  <div class="card">${mine.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Engineer</th><th>Job</th><th class="n">Hours</th><th class="n">Cost</th><th></th></tr></thead><tbody>${mine.map(t=>`<tr><td>${fd(t.date)}</td><td>${esc(eng(t.engineerId).name)}</td><td><a href="#" class="no" data-a="job" data-id="${esc(t.jobId)}">${esc(S.jobs[t.jobId]?.no||'?')}</a><div class="sub">${esc(t.notes)}</div></td><td class="n">${(+t.hours).toFixed(2)}</td><td class="n">${gbp(t.hours*t.rate)}</td><td class="n"><button data-a="edit-timesheets" data-id="${esc(t.id)}">Edit</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">No time logged this week.</p>'}</div>`;
+  <div class="card">${mine.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Engineer</th><th>Job</th><th class="n">Hours</th><th class="n">Cost</th><th></th></tr></thead><tbody>${mine.map(t=>`<tr><td>${fd(t.date)}</td><td>${esc(eng(t.engineerId).name)}</td><td><a href="#" class="no" data-a="job" data-id="${esc(t.jobId)}">${esc(S.jobs[t.jobId]?.no||'?')}</a><div class="sub">${esc(t.notes)}</div></td><td class="n">${hrsTxt(t)}</td><td class="n">${gbp(t.hours*t.rate)}</td><td class="n"><button data-a="edit-timesheets" data-id="${esc(t.id)}">Edit</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">No time logged this week.</p>'}</div>`;
 }
 
 /* invoices */
@@ -795,10 +905,7 @@ async function uploadPhotos(jid,visitId,files,prog){
   for(const f of list){
     const blob=await shrink(f);
     const path=`${jid}/${visitId||'job'}/${crypto.randomUUID()}.jpg`;
-    const up=await sb.storage.from('job-photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
-    if(up.error)throw new Error('Photo upload failed: '+friendly(up.error));
-    const ins=await sb.from('job_photos').insert({job_id:jid,visit_id:visitId||null,path,engineer_id:me||null});
-    if(ins.error){await sb.storage.from('job-photos').remove([path]);throw new Error(friendly(ins.error))}
+    try{await send({k:'photo',jid,vid:visitId||null,path,blob,eng:me||null,label:'Photo'})}catch(x){throw new Error('Photo upload failed: '+x.message)}
     n++;prog&&prog(n/list.length);
   }
   delete PC[jid];
@@ -817,8 +924,7 @@ function visitReport(vid){
   fillPhotos($('#vr_ph'),v.jobId,vid,true);watchPick('vr_f');
   $('#vrf').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;
     try{
-      const r=await sb.rpc('engineer_visit_report',{p_visit:vid,p_report:$('#vr_t').value});
-      if(r.error)throw new Error(friendly(r.error));
+      await send({k:'rpc',name:'engineer_visit_report',args:{p_visit:vid,p_report:$('#vr_t').value},label:'Visit notes'});
       S.visits[vid]=Object.assign({},v,{report:$('#vr_t').value.trim()});
       const fs=$('#vr_f').files;if(fs.length){$('#vr_p').hidden=false;await uploadPhotos(v.jobId,vid,fs,x=>$('#vr_p i').style.width=(x*100)+'%')}
       closeModal();refresh();
@@ -880,9 +986,10 @@ async function signoff(jid){
     if(na&&!$('#so_r').value.trim()){err.textContent='Say why the customer couldn’t sign.';return}
     if(ep.empty()){err.textContent='You need to sign as the engineer.';return}
     const b=e.submitter;b.disabled=true;b.textContent='Submitting…';
-    const r=await sb.rpc('engineer_complete_job',{p_job:jid,p_summary:$('#so_s').value,p_customer_name:$('#so_cn').value,p_customer_signature:na?null:cp.data(),p_customer_unavailable:na,p_unavailable_reason:na?$('#so_r').value:null,p_engineer_signature:ep.data()});
-    if(r.error){err.textContent=friendly(r.error);b.disabled=false;b.textContent='Submit sign-off';return}
+    let r;try{r=await send({k:'rpc',name:'engineer_complete_job',args:{p_job:jid,p_summary:$('#so_s').value,p_customer_name:$('#so_cn').value,p_customer_signature:na?null:cp.data(),p_customer_unavailable:na,p_unavailable_reason:na?$('#so_r').value:null,p_engineer_signature:ep.data()},label:'Sign-off'})}
+    catch(x){err.textContent=x.message;b.disabled=false;b.textContent='Submit sign-off';return}
     S.jobs[jid].status='Complete';
+    if(r.queued){closeModal();refresh();note('Sign-off saved on this phone. It will upload, and the job sheet will be ready, as soon as you’re back online.');return}
     const so=await sb.from('signoffs').select(SO_COLS).eq('id',r.data).maybeSingle();if(so.data){const a=toApp('signoffs',so.data);S.signoffs[a.id]=a}
     closeModal();detail={t:'sheet',id:jid};render();
   });
@@ -1307,6 +1414,7 @@ function note(t){openModal(`<p style="margin-top:0">${esc(t)}</p><div class="act
 
 /* ---------- actions ---------- */
 document.addEventListener('click',async e=>{
+  if(e.target.closest('a.dir'))return;
   const el=e.target.closest('[data-a]');if(!el)return;
   const a=el.dataset.a,id=el.dataset.id;
   if(el.tagName==='A')e.preventDefault();
@@ -1341,10 +1449,15 @@ document.addEventListener('click',async e=>{
    markSent:async()=>{el.disabled=true;const r=await sb.from('signoffs').update({sent_at:new Date().toISOString()}).eq('id',id).select(SO_COLS).single();if(r.error){note(friendly(r.error));el.disabled=false;return}const a=toApp('signoffs',r.data);S.signoffs[a.id]=a;el.textContent='Sent '+fdt(a.sentAt)},
    account:accountMenu, signout:async()=>{closeModal();await sb.auth.signOut()},
    newLogin:loginForm, pwLogin:()=>pwForm(id), rmLogin:()=>rmForm(id),
-   saveSummary:async()=>{const t=$('#wsum').value.trim(),m=$('#wsum_m');el.disabled=true;
-     const r=office?await sb.from('jobs').update({work_summary:t||null}).eq('id',id):await sb.rpc('engineer_set_summary',{p_job:id,p_text:t});
-     el.disabled=false;if(r.error){m.textContent=friendly(r.error);return}S.jobs[id].workSummary=t;m.textContent='Saved'},
-   engStatus:async()=>{const[jid,st]=id.split('|');el.disabled=true;const r=await sb.rpc('engineer_set_status',{p_job:jid,p_status:st});if(r.error){note(friendly(r.error));el.disabled=false;return}S.jobs[jid].status=st;refresh()},
+   saveSummary:async()=>{const t=$('#wsum').value.trim(),m=$('#wsum_m');el.disabled=true;let q=false;
+     try{if(office){const r=await sb.from('jobs').update({work_summary:t||null}).eq('id',id);if(r.error)throw new Error(friendly(r.error))}
+       else q=(await send({k:'rpc',name:'engineer_set_summary',args:{p_job:id,p_text:t},label:'Completion notes'})).queued}
+     catch(x){el.disabled=false;m.textContent=x.message;return}
+     el.disabled=false;S.jobs[id].workSummary=t;m.textContent=q?'Saved on this phone, will upload when back online':'Saved'},
+   clockIn:()=>clockIn(id),
+   clockOut:()=>clockOutForm(id),
+   obClear:()=>{obFailed=[];drawStatus()},
+   engStatus:async()=>{const[jid,st]=id.split('|');el.disabled=true;try{await send({k:'rpc',name:'engineer_set_status',args:{p_job:jid,p_status:st},label:'Job status'})}catch(x){note(x.message);el.disabled=false;return}S.jobs[jid].status=st;refresh()},
    newVisit:()=>visitForm(null,ctxJob), newTime:()=>timeForm(null,id&&!office?{jobId:id}:ctxJob), newCost:()=>costForm(null,ctxJob), newInv:()=>invForm(null,ctxJob),
    cellVisit:()=>{if(e.target.closest('.vis'))return;const[en,d]=id.split('|');visitForm(null,{engineerId:en,date:d})},
    wk:()=>{wk=+id?addDays(wk,+id):monday(today());renderBody()}, tsw:()=>{tsWk=+id?addDays(tsWk,+id):monday(today());renderBody()},
@@ -1366,7 +1479,7 @@ async function loadAll(){
   const tables=office?['customers','engineers','quotes','jobs','visits','timesheets','costs','invoices','config','profiles','signoffs','pos','bills']:['visits','timesheets','signoffs'];
   const res=await Promise.all(tables.map(c=>sb.from(tbl(c)).select(c==='signoffs'?SO_COLS:'*')));
   res.forEach((r,i)=>{const c=tables[i];if(r.error)throw r.error;S[c]={};r.data.forEach(row=>{const a=toApp(c,row);S[c][c==='config'?'main':a.id]=a})});
-  if(!office)await loadEngJobs();
+  if(!office){await loadEngJobs();Object.assign(S.timesheets,pendTS);saveSnap()}
 }
 async function loadEngJobs(){
   const [jr,nr]=await Promise.all([sb.rpc('engineer_jobs'),sb.rpc('staff_names')]);
@@ -1421,15 +1534,17 @@ async function start(){
   if(starting)return;starting=true;
   try{
     const {data:{session}}=await sb.auth.getSession();
-    if(!session){prof=null;user=null;showLogin();return}
+    if(!session){if(!navigator.onLine&&useSnap())return;prof=null;user=null;showLogin();return}
     if(recovering){showLogin('reset');return}
     user=session.user;
     const pr=await sb.from('profiles').select('*').eq('user_id',user.id).maybeSingle();
+    if(pr.error&&isNet(pr.error)&&useSnap(user.id))return;
     if(pr.error||!pr.data){prof=null;await sb.auth.signOut();showLogin('noprofile');return}
     prof=toApp('profiles',pr.data);office=prof.role==='office';me=prof.engineerId||'';
     VIEWS=office?OFFICE_VIEWS:ENG_VIEWS;
     $('#login').hidden=true;$('#main').innerHTML='<p class="sub">Loading DBW Jobs…</p>';drawMe();
-    await loadAll();listen();note2('');
+    try{await loadAll()}catch(x){if(isNet(x)&&!office&&useSnap(user.id))return;throw x}
+    listen();note2('');refreshStatus();flush();
     if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname);
     route();
   }catch(e){note2('Couldn’t load DBW Jobs: '+friendly(e)+' Check your connection and refresh.')}
@@ -1442,6 +1557,7 @@ sb.auth.onAuthStateChange((ev)=>{
   if(ev==='USER_UPDATED'&&recovering){recovering=false}
 });
 start();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body></html>

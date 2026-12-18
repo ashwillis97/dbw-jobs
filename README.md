@@ -26,6 +26,12 @@ Job management for DBW Contracting Ltd: quotes, jobs with live job costing, engi
 - POs linked to a job count as job costs (except Cancelled), reducing profit and margin. POs raised on a quote move to the job when the quote is accepted.
 - Branded PO document to save as PDF and email to the supplier; receipts and supplier invoices can be attached (never visible to engineers).
 
+## Engineers on site
+
+- **Directions:** each visit and job has a Directions button (Apple Maps on iPhone, Google Maps elsewhere). It uses the job's Site if it contains a postcode, otherwise the customer's address.
+- **Clock in / out:** engineers clock in from Today or the job page; a gold bar shows while they're on site. Clocking out asks for start/finish (editable), break minutes and work done, and fills in the hours (rounded to 15 minutes). Manual Log time still works.
+- **Weak signal:** notes, photos, completion notes, status changes, time, clock in/out and sign-offs are saved on the phone when there's no signal and upload automatically when it returns (IndexedDB outbox). The app itself and the engineer's jobs open offline from a saved copy (sw.js + local snapshot).
+
 ## Bills received
 
 Invoices has two tabs: Sales invoices (sent to customers) and Bills received (from subcontractors and suppliers). A bill records who it's from, their invoice number, type, job, optional PO, dates, amount + VAT, Unpaid/Paid, notes and a copy of their invoice. Bills count as job costs; a bill against a PO replaces that PO's estimate so nothing is counted twice. Office only.

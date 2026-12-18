@@ -65,6 +65,12 @@ main{max-width:1240px;margin:auto;padding:24px 16px 24px}
 .kpis>.kpi{border:0;border-right:1px solid var(--line)}.kpis>.kpi:last-child{border-right:0}
 .kpi span{color:var(--mut);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .mic{display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:38px;padding:6px 12px;font-size:12px}.mic.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.vrow{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}.vrow:last-child{border-bottom:0}
+.vtime{flex:0 0 62px;font:700 18px/1.2 var(--head);font-variant-numeric:tabular-nums}.vtime span{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.vbody{flex:1;min-width:0}.vtitle{font:700 17px/1.25 var(--head);margin-bottom:6px}.vno{font-weight:400;font-size:13px;color:var(--mut);white-space:nowrap}
+.vline{display:flex;gap:7px;align-items:flex-start;font-size:15px;line-height:1.35;color:var(--mut);margin-top:3px}.vline svg{flex:0 0 15px;margin-top:2px;color:var(--gold)}
+.vtask{margin-top:9px;padding:8px 11px;background:var(--zone);border-left:3px solid var(--gold);font-size:15px;line-height:1.4}.vtask b{display:block;font:700 11px var(--head);text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:2px}
+.vday{margin:18px 0 0;padding-bottom:6px;font-size:13px;letter-spacing:.06em;color:var(--mut);border-bottom:2px solid var(--line)}
 .kpi b{display:block;font:700 30px/1.15 var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin:6px 0 2px}.kpi em{font-style:normal;font-size:13px;color:var(--mut)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:20px}
 .card h2{font-size:17px;margin-bottom:12px;letter-spacing:.01em}
@@ -493,10 +499,19 @@ function vDashEng(){
   const vs=L('visits').filter(v=>v.engineerId===me&&v.date>=today()&&v.date<=addDays(today(),6)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
   const td=vs.filter(v=>v.date===today()),up=vs.filter(v=>v.date!==today());
   const hrs=sum(L('timesheets').filter(t=>t.engineerId===me&&t.date>=monday(today())),t=>t.hours);
-  const row=v=>{const j=S.jobs[v.jobId];const c=j?custOf(j):{};return `<tr class="go" data-a="job" data-id="${esc(v.jobId)}"><td class="no">${v.date===today()?'':pd(v.date).toLocaleDateString('en-GB',{weekday:'short',day:'numeric'})+'<br>'}${esc(v.start||'')}</td><td><b>${esc(j?.title||'Job')}</b><div class="sub">${esc(c.name||'')}${j?.site?' · '+esc(j.site):''}</div>${v.notes?`<div class="sub">${esc(v.notes)}</div>`:''}</td></tr>`};
+  const PIN='<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
+        WHO='<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v4h4a1 1 0 0 1 1 1v11h-6v-4h-4v4zm3-13v2h2V8zm4 0v2h2V8zm-4 4v2h2v-2zm4 0v2h2v-2z"/></svg>';
+  const row=v=>{const j=S.jobs[v.jobId];const c=j?custOf(j):{};
+    return `<div class="vrow go" role="button" tabindex="0" data-a="job" data-id="${esc(v.jobId)}">
+      <div class="vtime">${esc(v.start||'')}${v.end?`<span>–${esc(v.end)}</span>`:''}</div>
+      <div class="vbody"><div class="vtitle">${esc(j?.title||'Job')}${j?.no?` <span class="vno">${esc(j.no)}</span>`:''}</div>
+        ${c.name?`<div class="vline">${WHO}<span>${esc(c.name)}</span></div>`:''}
+        ${j?.site?`<div class="vline">${PIN}<span>${esc(j.site)}</span></div>`:''}
+        ${v.notes?`<div class="vtask"><b>Task</b>${esc(v.notes)}</div>`:''}</div></div>`};
+  const byDay={};up.forEach(v=>(byDay[v.date]=byDay[v.date]||[]).push(v));
   return `<div class="kpis"><div class="card kpi"><span>Visits today</span><b>${td.length}</b></div><div class="card kpi"><span>My open jobs</span><b>${L('jobs').filter(j=>!['Complete','Invoiced','Closed'].includes(j.status)).length}</b></div><div class="card kpi"><span>Hours this week</span><b>${hrs.toFixed(1)}</b></div></div>
-  <div class="card"><h2>Today</h2>${td.length?`<table><tbody>${td.map(row).join('')}</tbody></table>`:'<p class="sub">Nothing booked for you today.</p>'}</div>
-  <div class="card" style="margin-top:20px"><h2>Next 7 days</h2>${up.length?`<table><tbody>${up.map(row).join('')}</tbody></table>`:'<p class="sub">Nothing else booked this week.</p>'}</div>`;
+  <div class="card"><h2>Today</h2>${td.length?td.map(row).join(''):'<p class="sub">Nothing booked for you today.</p>'}</div>
+  <div class="card" style="margin-top:20px"><h2>Next 7 days</h2>${up.length?Object.keys(byDay).map(d=>`<h3 class="vday">${pd(d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}</h3>${byDay[d].map(row).join('')}`).join(''):'<p class="sub">Nothing else booked this week.</p>'}</div>`;
 }
 function vJobsEng(){
   let js=L('jobs');if(q)js=js.filter(j=>[j.no,j.title,j.site,j.cName].join(' ').toLowerCase().includes(q));

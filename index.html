@@ -24,6 +24,18 @@ button.d{color:var(--bad);border-color:var(--bad)}button.d:hover{background:var(
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* subtle softness: small radii and a faint lift, kept deliberately tight */
+:root{--r:6px;--rs:4px}
+.card,.kpis{border-radius:var(--r);box-shadow:0 1px 2px rgba(16,24,32,.05)}
+.kpis{overflow:hidden}.kpis .kpi{box-shadow:none;border-radius:0}
+.dlg{border-radius:var(--r);overflow:hidden;box-shadow:0 12px 40px rgba(10,16,24,.25)}
+button,.dir,.mic,.upl,a.p,a.btn{border-radius:var(--rs)}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{border-radius:var(--rs)!important}
+.vtask{border-radius:0 var(--rs) var(--rs) 0}
+.ph>div,.ph img,.att img{border-radius:var(--rs)}
+.st button{border-radius:var(--rs)}
+.tabs button{border-radius:var(--rs) var(--rs) 0 0}
 </style></head><body>
 
 <style>

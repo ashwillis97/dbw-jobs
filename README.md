@@ -4,7 +4,7 @@ OneYard is the working name for the platform (17 Dec 2026). Each client keeps th
 
 Job management for DBW Contracting Ltd: quotes, jobs with live job costing, engineer scheduling, timesheets and invoicing.
 
-- **App:** https://jobs.aw-communications.co.uk (GitHub Pages, test site)
+- **App:** https://dbw.oneyard.co.uk (GitHub Pages, test site)
 - **Data & logins:** Supabase project `dbw-jobs` (London, eu-west-2)
 
 ## Access

@@ -36,6 +36,9 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{bo
 .ph>div,.ph img,.att img{border-radius:var(--rs)}
 .st button{border-radius:var(--rs)}
 .tabs button{border-radius:var(--rs) var(--rs) 0 0}
+.lbtns{display:flex;gap:8px;justify-content:flex-end}
+.stack td.lbtd{padding-inline-start:0;padding-top:10px}.stack td.lbtd::before{display:none}
+.stack .lbtns{display:grid;grid-template-columns:repeat(3,1fr)}.stack .lbtns button{padding-inline:6px}
 </style></head><body>
 
 <style>
@@ -749,7 +752,7 @@ function vCust(){
 function vSet(){
   const c=cfg(),es=L('engineers').sort((a,b)=>a.name.localeCompare(b.name)),ps=L('profiles').sort((a,b)=>(a.role+a.name).localeCompare(b.role+b.name));
   return `<div class="card" style="margin-bottom:20px"><div class="sec"><h2 style="margin:0">Logins</h2><button class="p" data-a="newLogin">Add login</button></div>
-   ${ps.length?`<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Email</th><th>Access</th><th>Engineer</th><th></th></tr></thead><tbody>${ps.map(p=>`<tr><td>${esc(p.name||'—')}${p.id===user?.id?' <span class="sub">(you)</span>':''}</td><td>${esc(p.email)}</td><td>${pill(p.role==='office'?'Office':'Engineer')}</td><td>${p.engineerId?esc(eng(p.engineerId).name):'–'}</td><td class="n" style="white-space:nowrap"><button data-a="mailLogin" data-id="${esc(p.id)}">Email reset link</button><button data-a="pwLogin" data-id="${esc(p.id)}">Password</button> ${p.id===user?.id?'':`<button class="d" data-a="rmLogin" data-id="${esc(p.id)}">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">No logins yet.</p>'}</div>
+   ${ps.length?`<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Email</th><th>Access</th><th>Engineer</th><th></th></tr></thead><tbody>${ps.map(p=>`<tr><td>${esc(p.name||'—')}${p.id===user?.id?' <span class="sub">(you)</span>':''}</td><td>${esc(p.email)}</td><td>${pill(p.role==='office'?'Office':'Engineer')}</td><td>${p.engineerId?esc(eng(p.engineerId).name):'–'}</td><td class="n lbtd"><div class="lbtns"><button data-a="mailLogin" data-id="${esc(p.id)}">Reset link</button><button data-a="pwLogin" data-id="${esc(p.id)}">Password</button>${p.id===user?.id?'':`<button class="d" data-a="rmLogin" data-id="${esc(p.id)}">Remove</button>`}</div></td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">No logins yet.</p>'}</div>
   <div class="grid2"><div class="card"><div class="sec"><h2 style="margin:0">Engineers</h2><button class="p" data-a="newEng">Add</button></div>
    ${es.length?`<table><thead><tr><th>Name</th><th class="n">Cost / hr</th><th class="n">Charge / hr</th><th></th></tr></thead><tbody>${es.map(e=>`<tr><td>${esc(e.name)}<div class="sub">${esc(e.role)}</div></td><td class="n">${gbp(e.rate)}</td><td class="n">${gbp(e.charge)}</td><td class="n"><button data-a="edit-engineers" data-id="${esc(e.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`:'<p class="sub">No engineers yet.</p>'}</div>
   <div class="card"><div class="sec"><h2 style="margin:0">Company & defaults</h2><button data-a="editCfg">Edit</button></div><table><tbody>

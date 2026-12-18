@@ -11,11 +11,11 @@
 <meta name="apple-mobile-web-app-title" content="DBW Jobs">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f1f2f3,#0e151d);--card:light-dark(#fff,#17212d);--ink:light-dark(#17212d,#eef0f2);--mut:light-dark(#555e69,#a3abb5);--line:light-dark(#d9dce0,#2b3846);--zone:light-dark(#f1f2f3,#1f2b38);--navy:#17212d;--gold:#b7873d;--acc:light-dark(#17212d,#d6a75c);--good:light-dark(#1e7a46,#5cc98a);--warn:light-dark(#9a6412,#e3b25c);--bad:light-dark(#b3262d,#ff8086);--head:Archivo,"Arial Black",system-ui,sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#f1f2f3,#0e151d);--card:light-dark(#fff,#17212d);--ink:light-dark(#17212d,#eef0f2);--mut:light-dark(#555e69,#a3abb5);--line:light-dark(#d9dce0,#2b3846);--zone:light-dark(#f1f2f3,#1f2b38);--navy:#17212d;--gold:#b7873d;--acc:light-dark(#17212d,#d6a75c);--good:light-dark(#1e7a46,#5cc98a);--warn:light-dark(#9a6412,#e3b25c);--bad:light-dark(#b3262d,#ff8086);--head:Archivo,Arial,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:var(--head);font-weight:800;text-transform:uppercase;font-stretch:112%;line-height:1.05;margin:0}
+h1,h2,h3{font-family:var(--head);font-weight:800;text-transform:uppercase;font-stretch:100%;line-height:1.05;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:2px solid var(--ink);background:var(--card);border-radius:0;padding:8px 14px;min-height:42px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:13px}
 button:hover{background:var(--ink);color:var(--card)}
@@ -64,7 +64,7 @@ main{max-width:1240px;margin:auto;padding:24px 16px 24px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:0;margin-bottom:20px;background:var(--card);border:1px solid var(--line)}
 .kpis>.kpi{border:0;border-right:1px solid var(--line)}.kpis>.kpi:last-child{border-right:0}
 .kpi span{color:var(--mut);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
-.kpi b{display:block;font:800 30px/1.15 var(--head);font-stretch:108%;margin:6px 0 2px}.kpi em{font-style:normal;font-size:13px;color:var(--mut)}
+.kpi b{display:block;font:700 30px/1.15 var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin:6px 0 2px}.kpi em{font-style:normal;font-size:13px;color:var(--mut)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:20px}
 .card h2{font-size:17px;margin-bottom:12px;letter-spacing:.01em}
 table{width:100%;border-collapse:collapse}
@@ -95,7 +95,7 @@ a.no{border-bottom:2px solid var(--gold)}
 .lg .lnk{background:none;border:0;padding:0;min-height:0;margin-top:14px;color:var(--mut);font-size:12px;text-decoration:underline}.lg .lnk:hover{background:none;color:var(--ink)}
 .lg .ok{color:var(--good);font-size:13px;font-weight:600;margin-top:8px}
 </style>
-<div id="login" hidden><div class="lg"><div class="lh"><svg viewBox="-3 -5 450 124" aria-hidden="true"><path fill="#b7873d" d="M47.7 0 0 47.7v17L47.7 17zM52.3 0 100 47.7v17L52.3 17z"/><path fill="currentColor" d="M47.7 25.5 0 73.2v17l47.7-47.7zM52.3 25.5 100 73.2v17L52.3 42.5zM47.7 51 0 98.7v17L47.7 68zM52.3 51 100 98.7v17L52.3 68z"/><text x="160" y="75" fill="currentColor" font-family="Archivo,'Arial Black',system-ui,sans-serif" font-weight="800" font-size="107" style="font-stretch:125%" textLength="284" lengthAdjust="spacingAndGlyphs">DBW</text><text x="160" y="116" fill="currentColor" font-family="Archivo,Arial,system-ui,sans-serif" font-weight="600" font-size="20" style="font-stretch:125%" textLength="284" lengthAdjust="spacing">CONTRACTING</text></svg><span>JOBS</span></div><div id="lgBody"></div></div></div>
+<div id="login" hidden><div class="lg"><div class="lh"><svg viewBox="-3 -5 450 124" aria-hidden="true"><path fill="#b7873d" d="M47.7 0 0 47.7v17L47.7 17zM52.3 0 100 47.7v17L52.3 17z"/><path fill="currentColor" d="M47.7 25.5 0 73.2v17l47.7-47.7zM52.3 25.5 100 73.2v17L52.3 42.5zM47.7 51 0 98.7v17L47.7 68zM52.3 51 100 98.7v17L52.3 68z"/><text x="160" y="75" fill="currentColor" font-family="Archivo,'Arial Black',system-ui,sans-serif" font-weight="800" font-size="107" style="font-stretch:125%" textLength="284" lengthAdjust="spacingAndGlyphs">DBW</text><text x="160" y="116" fill="currentColor" font-family="Archivo,Arial,system-ui,sans-serif" font-weight="600" font-size="20" style="font-stretch:125%" textLength="284" lengthAdjust="spacing">CONTRACTING</text></svg></div><div id="lgBody"></div></div></div>
 <main id="main"><p class="sub">Loading DBW Jobs…</p></main>
 <footer class="pb noprint" id="pb">Powered by <b>OneYard</b></footer>
 
@@ -129,7 +129,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .li button{min-height:44px;padding:0;font-size:18px}
 .li.po{grid-template-columns:minmax(0,1fr) 70px 100px 44px}
 @media(max-width:600px){.li{grid-template-columns:repeat(3,minmax(0,1fr)) 44px;padding-bottom:10px;border-bottom:1px solid var(--line);align-items:end}.li .lf{display:flex;flex-direction:column;gap:3px}.li .ml{display:block;font-size:12px;font-weight:600;color:var(--mut)}.li .lf.ld{grid-column:1/-1;order:-1}.li .lf:has(select){grid-column:1/-1}.li.lh{display:none}}
-.tot{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:2px solid var(--ink);font-size:13px;text-transform:uppercase;font-weight:700;letter-spacing:.04em;color:var(--mut)}.tot b{font:800 16px var(--head);color:var(--ink);letter-spacing:0;margin-left:4px}
+.tot{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:2px solid var(--ink);font-size:13px;text-transform:uppercase;font-weight:700;letter-spacing:.04em;color:var(--mut)}.tot b{font:700 16px var(--head);font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:0;margin-left:4px}
 .tot b.mg.g{color:var(--good)}.tot b.mg.w{color:var(--warn)}.tot b.mg.r{color:var(--bad)}
 </style>
 <style>
@@ -191,7 +191,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 @media(max-width:600px){.cost{grid-template-columns:1fr 1fr}.cost div{border-bottom:1px solid var(--line)}}
 .cost div{padding:14px 16px;border-right:1px solid var(--line)}.cost div:last-child{border-right:0}
 .cost span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
-.cost b{display:block;font:800 24px/1.2 var(--head);margin-top:4px}.cost em{font-style:normal;font-size:12px;color:var(--mut)}
+.cost b{display:block;font:700 24px/1.2 var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin-top:4px}.cost em{font-style:normal;font-size:12px;color:var(--mut)}
 .tabs{display:flex;gap:0;border-bottom:2px solid var(--line);margin:22px 0 0;overflow-x:auto}
 .tabs button{flex:none;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;background:none;color:var(--mut);white-space:nowrap;padding:10px 14px}
 .tabs button:hover{background:none;color:var(--ink)}

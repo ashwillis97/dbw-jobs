@@ -9,15 +9,15 @@
 <link rel="apple-touch-icon" sizes="180x180" href="oneyard-icon-180.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="DBW Jobs">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Oswald:wght@300..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Barlow:wght@500;600;700&family=Inter:wght@400..700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f1f2f3,#0e151d);--card:light-dark(#fff,#17212d);--ink:light-dark(#17212d,#eef0f2);--mut:light-dark(#555e69,#a3abb5);--line:light-dark(#d9dce0,#2b3846);--zone:light-dark(#f1f2f3,#1f2b38);--navy:#17212d;--gold:#b7873d;--acc:light-dark(#17212d,#d6a75c);--good:light-dark(#1e7a46,#5cc98a);--warn:light-dark(#9a6412,#e3b25c);--bad:light-dark(#b3262d,#ff8086);--head:Oswald,"Arial Narrow",Arial,system-ui,sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#f1f2f3,#0e151d);--card:light-dark(#fff,#17212d);--ink:light-dark(#17212d,#eef0f2);--mut:light-dark(#555e69,#a3abb5);--line:light-dark(#d9dce0,#2b3846);--zone:light-dark(#f1f2f3,#1f2b38);--navy:#17212d;--gold:#b7873d;--acc:light-dark(#17212d,#d6a75c);--good:light-dark(#1e7a46,#5cc98a);--warn:light-dark(#9a6412,#e3b25c);--bad:light-dark(#b3262d,#ff8086);--head:Barlow,"Helvetica Neue",Arial,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Oswald,"Arial Narrow",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:var(--head);font-weight:700;text-transform:uppercase;font-stretch:100%;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--head);font-weight:700;text-transform:none;letter-spacing:-.005em;font-stretch:100%;line-height:1.05;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:2px solid var(--ink);background:var(--card);border-radius:0;padding:8px 14px;min-height:42px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:13px}
+button{cursor:pointer;border:2px solid var(--ink);background:var(--card);border-radius:0;padding:8px 14px;min-height:42px;font-weight:600;text-transform:none;letter-spacing:0;font-size:14px}
 button:hover{background:var(--ink);color:var(--card)}
 button.p{background:var(--gold);border-color:var(--gold);color:#17212d}button.p:hover{background:var(--ink);border-color:var(--ink);color:var(--card)}
 button.d{color:var(--bad);border-color:var(--bad)}button.d:hover{background:var(--bad);color:#fff}
@@ -45,7 +45,7 @@ header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5;border-
 .logo svg{height:46px;width:167px}
 .logo span{font:700 12px var(--head);letter-spacing:.14em;color:var(--gold);line-height:1;border-left:2px solid rgba(255,255,255,.25);padding-left:10px}
 nav.top{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;flex:1;align-self:stretch}nav.top::-webkit-scrollbar{display:none}
-nav.top a{color:#fff;text-decoration:none;padding:0 10px;display:flex;align-items:center;white-space:nowrap;font-weight:700;text-transform:uppercase;font-size:12.5px;letter-spacing:.05em;opacity:.78;border-bottom:3px solid transparent}
+nav.top a{color:#fff;text-decoration:none;padding:0 10px;display:flex;align-items:center;white-space:nowrap;font-weight:600;text-transform:none;font-size:14px;letter-spacing:0;opacity:.78;border-bottom:3px solid transparent}
 nav.top a.on,nav.top a:hover{opacity:1;border-bottom-color:#fff}
 .me{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;color:rgba(255,255,255,.7)}
 .me{background:transparent;border:2px solid rgba(255,255,255,.35);color:#fff;min-height:38px;padding:6px 12px;font-size:12px}.me:hover{background:#fff;color:#17212d}
@@ -53,7 +53,7 @@ nav.bot{display:none}
 @media(max-width:1180px){.hb{gap:14px}nav.top{gap:0}nav.top a{padding:0 7px;letter-spacing:.03em}}
 @media(max-width:1060px){nav.top{display:none}
  nav.bot{display:grid;grid-template-columns:repeat(var(--nb,5),1fr);position:fixed;bottom:0;left:0;right:0;background:var(--navy);border-top:3px solid var(--gold);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
- nav.bot a{color:rgba(255,255,255,.65);text-align:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:9px 2px 10px;text-decoration:none}
+ nav.bot a{color:rgba(255,255,255,.65);text-align:center;font-size:11.5px;font-weight:600;text-transform:none;letter-spacing:0;padding:9px 2px 10px;text-decoration:none}
  nav.bot a.on{color:var(--gold)}
  nav.bot svg{display:block;margin:0 auto 3px;width:22px;height:22px}
  body{padding-bottom:76px}}
@@ -82,18 +82,18 @@ main{max-width:1240px;margin:auto;padding:24px 16px 24px}
 .st.clk{background:var(--gold);color:#17212d}.st.clk button{background:#17212d;border-color:#17212d;color:#fff}
 .st.off{background:#555e69;color:#fff}.st.bad{background:var(--bad);color:#fff}.st.bad button{background:transparent;border-color:#fff;color:#fff}
 .vacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.dir,.vacts button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px;font:700 12px var(--head);text-transform:uppercase;letter-spacing:.04em;border:2px solid var(--ink);color:var(--ink);text-decoration:none;background:transparent}
+.dir,.vacts button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px;font:600 13px Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;border:2px solid var(--ink);color:var(--ink);text-decoration:none;background:transparent}
 .dir svg{color:var(--gold)}
 .clock{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}.clock.on{border-left:4px solid var(--gold)}
 .clock big{display:block;font:700 22px/1.2 var(--head);font-variant-numeric:tabular-nums}
 .vrow{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}.vrow:last-child{border-bottom:0}
-.vtime{flex:0 0 62px;font:700 18px/1.2 var(--head);font-variant-numeric:tabular-nums}.vtime span{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.vtime{flex:0 0 62px;font:700 16px/1.3 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}.vtime span{display:block;font-size:13px;font-weight:400;color:var(--mut)}
 .vbody{flex:1;min-width:0}.vtitle{font:700 17px/1.25 var(--head);margin-bottom:6px}.vno{font-weight:400;font-size:13px;color:var(--mut);white-space:nowrap}
 .vline{display:flex;gap:7px;align-items:flex-start;font-size:15px;line-height:1.35;color:var(--mut);margin-top:3px}.vline svg{flex:0 0 15px;margin-top:2px;color:var(--gold)}
 .vtask{margin-top:9px;padding:8px 11px;background:var(--zone);font-size:15px;line-height:1.4}.vtask b{display:block;font:700 11px var(--head);text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:2px}
 .vday.on{color:var(--gold);border-color:var(--gold)}.card>.vday:first-child{margin-top:0}
 .vday{margin:18px 0 0;padding-bottom:6px;font-size:13px;letter-spacing:.06em;color:var(--mut);border-bottom:2px solid var(--line)}
-.kpi b{display:block;font:700 30px/1.15 var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin:6px 0 2px}.kpi em{font-style:normal;font-size:13px;color:var(--mut)}
+.kpi b{display:block;font:700 28px/1.15 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin:6px 0 2px}.kpi em{font-style:normal;font-size:13px;color:var(--mut)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:20px}
 .card h2{font-size:17px;margin-bottom:12px;letter-spacing:.01em}
 table{width:100%;border-collapse:collapse}
@@ -159,7 +159,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .li button{min-height:44px;padding:0;font-size:18px}
 .li.po{grid-template-columns:minmax(0,1fr) 70px 100px 44px}
 @media(max-width:600px){.li{grid-template-columns:repeat(3,minmax(0,1fr)) 44px;padding-bottom:10px;border-bottom:1px solid var(--line);align-items:end}.li .lf{display:flex;flex-direction:column;gap:3px}.li .ml{display:block;font-size:12px;font-weight:600;color:var(--mut)}.li .lf.ld{grid-column:1/-1;order:-1}.li .lf:has(select){grid-column:1/-1}.li.lh{display:none}}
-.tot{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:2px solid var(--ink);font-size:13px;text-transform:uppercase;font-weight:700;letter-spacing:.04em;color:var(--mut)}.tot b{font:700 16px var(--head);font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:0;margin-left:4px}
+.tot{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:2px solid var(--ink);font-size:13px;text-transform:uppercase;font-weight:700;letter-spacing:.04em;color:var(--mut)}.tot b{font:700 16px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:0;margin-left:4px}
 .tot b.mg.g{color:var(--good)}.tot b.mg.w{color:var(--warn)}.tot b.mg.r{color:var(--bad)}
 </style>
 <style>
@@ -167,7 +167,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .ph a,.ph div{display:block;aspect-ratio:1;background:var(--zone);overflow:hidden;position:relative}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph button{position:absolute;top:4px;right:4px;min-height:30px;padding:0 8px;background:rgba(23,33,45,.85);color:#fff;border:0;font-size:12px}
-.upl{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--line);padding:14px;cursor:pointer;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;min-height:56px}
+.upl{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--line);padding:14px;cursor:pointer;font-weight:600;font-size:14px;text-transform:none;letter-spacing:0;min-height:56px}
 .upl:hover{border-color:var(--ink)}.upl input{position:absolute;opacity:0;width:1px;height:1px}
 .sig{border:2px solid var(--line);background:#fff;position:relative}
 .sig canvas{display:block;width:100%;height:170px;touch-action:none;cursor:crosshair}
@@ -221,7 +221,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 @media(max-width:600px){.cost{grid-template-columns:1fr 1fr}.cost div{border-bottom:1px solid var(--line)}}
 .cost div{padding:14px 16px;border-right:1px solid var(--line)}.cost div:last-child{border-right:0}
 .cost span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
-.cost b{display:block;font:700 24px/1.2 var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin-top:4px}.cost em{font-style:normal;font-size:12px;color:var(--mut)}
+.cost b{display:block;font:700 22px/1.2 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin-top:4px}.cost em{font-style:normal;font-size:12px;color:var(--mut)}
 .tabs{display:flex;gap:0;border-bottom:2px solid var(--line);margin:22px 0 0;overflow-x:auto}
 .tabs button{flex:none;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;background:none;color:var(--mut);white-space:nowrap;padding:10px 14px}
 .tabs button:hover{background:none;color:var(--ink)}
@@ -236,7 +236,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .wk{display:grid;grid-template-columns:130px repeat(7,minmax(120px,1fr));min-width:980px;background:var(--line);gap:1px;border:1px solid var(--line)}
 .wk>div{background:var(--card);padding:6px;min-height:82px}
 .wk .hd{min-height:0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);padding:9px 6px}.wk .hd.td{color:var(--ink);box-shadow:inset 0 -3px var(--gold)}
-.wk .en{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.02em}
+.wk .en{font-weight:600;font-size:14px}
 .wk .cell{cursor:pointer}.wk .cell:hover{background:var(--zone)}
 .vis{display:block;width:100%;text-align:left;background:var(--zone);border:0;border-left:4px solid var(--gold);border-radius:0;padding:5px 7px;margin-bottom:4px;font-size:12px;font-weight:500;text-transform:none;letter-spacing:0;min-height:0;line-height:1.35;color:var(--ink)}
 .vis:hover{background:var(--zone);color:var(--ink);border-left-color:var(--ink)}
@@ -515,7 +515,7 @@ function labBy(f){
   return `<h2 style="margin-bottom:10px">By engineer</h2><div class="scroll" style="margin-bottom:22px"><table><thead><tr><th>Engineer</th><th class="n">Hours</th><th class="n">Cost</th><th class="n">Share</th></tr></thead><tbody>${ks.sort((a,b)=>g[b].c-g[a].c).map(k=>`<tr><td>${esc(eng(k).name)}</td><td class="n">${g[k].h.toFixed(2)}</td><td class="n">${gbp(g[k].c)}</td><td class="n">${pct(g[k].c/f.labour)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function sec(title,act,rows,heads,cells,col,extra){
-  return `<div class="sec"><h2 style="margin:0">${title}${extra?` <span class="sub" style="font:400 13px Oswald,'Arial Narrow',system-ui,sans-serif;text-transform:none">${extra}</span>`:''}</h2><button class="p" data-a="${act}" data-id="${esc(detail.id)}">Add</button></div>
+  return `<div class="sec"><h2 style="margin:0">${title}${extra?` <span class="sub" style="font:400 13px Inter,system-ui,sans-serif;text-transform:none">${extra}</span>`:''}</h2><button class="p" data-a="${act}" data-id="${esc(detail.id)}">Add</button></div>
   ${rows.length?`<div class="scroll"><table class="stack"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map(r=>`<tr>${cells(r).map(c=>`<td>${c}</td>`).join('')}<td class="n"><button data-a="edit-${col}" data-id="${esc(r.id)}">Edit</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">Nothing added yet.</p>'}`;
 }
 
@@ -678,7 +678,7 @@ function vJobEng(id){
   <div class="card" style="margin-top:20px"><h2>Documents</h2><div class="attbox" data-key="j:${esc(id)}"><p class="sub">Loading…</p></div></div>
   <div class="card" style="margin-top:20px"><h2>Visits</h2>${vs.length?`<table><tbody>${vs.map(v=>`<tr><td>${fd(v.date)}<div class="sub">${esc(v.start||'')}${v.end?'–'+esc(v.end):''}</div></td><td>${esc(eng(v.engineerId).name)}${v.engineerId===me?' <span class="sub">(you)</span>':''}${v.notes?`<div class="sub">${esc(v.notes)}</div>`:''}${v.report?`<div class="vrep">${esc(v.report)}</div>`:''}</td><td class="n">${v.engineerId===me?`<button data-a="vreport" data-id="${esc(v.id)}">${v.report?'Edit notes':'Notes &amp; photos'}</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">No visits booked for you on this job.</p>'}</div>
   <div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">Photos</h2><button data-a="jphotos" data-id="${esc(id)}">Add photos</button></div><div id="jph" data-job="${esc(id)}"><p class="sub">Loading photos…</p></div></div>
-  <div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">My time on this job <span class="sub" style="font:400 13px Oswald,'Arial Narrow',system-ui,sans-serif;text-transform:none">${sum(ts,t=>t.hours).toFixed(2)} hrs</span></h2></div>${ts.length?`<table><tbody>${ts.map(t=>`<tr><td>${fd(t.date)}<div class="sub">${esc(t.notes)}</div></td><td class="n">${(+t.hours).toFixed(2)} hrs</td><td class="n"><button data-a="edit-timesheets" data-id="${esc(t.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`:'<p class="sub">No time logged yet.</p>'}</div>
+  <div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">My time on this job <span class="sub" style="font:400 13px Inter,system-ui,sans-serif;text-transform:none">${sum(ts,t=>t.hours).toFixed(2)} hrs</span></h2></div>${ts.length?`<table><tbody>${ts.map(t=>`<tr><td>${fd(t.date)}<div class="sub">${esc(t.notes)}</div></td><td class="n">${(+t.hours).toFixed(2)} hrs</td><td class="n"><button data-a="edit-timesheets" data-id="${esc(t.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`:'<p class="sub">No time logged yet.</p>'}</div>
   <div class="card" style="margin-top:20px"><h2 style="margin-bottom:12px">Job history</h2>${histBox(id,null)}</div>`;
 }
 
@@ -1110,10 +1110,10 @@ function billRows(bs,showJob=true){
   return `<div class="scroll"><table class="stack"><thead><tr><th>From</th><th>Their ref</th>${showJob?'<th>Job</th>':''}<th>Date</th><th>Due</th><th>Status</th><th class="n">Net</th><th class="n">Total</th></tr></thead><tbody>${bs.sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(b=>{const j=S.jobs[b.jobId],o=S.pos[b.poId];return `<tr class="go" data-a="editBill" data-id="${esc(b.id)}"><td><b>${esc(b.supplier)}</b><div class="sub">${esc(b.kind)}${o?' · '+esc(o.no):''}</div></td><td>${esc(b.supplierRef||'–')}</td>${showJob?`<td>${j?esc(j.no+' · '+j.title):'<span class="sub">Not linked</span>'}</td>`:''}<td>${fd(b.date)}</td><td>${fd(billDue(b))}</td><td>${pill(billSt(b))}</td><td class="n">${gbp(b.net)}</td><td class="n">${gbp(b.net*(1+b.vat/100))}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 function billBlockPO(pid,bs,bt,tot){
-  return `<div class="sec"><h2 style="margin:0">Bills against this PO <span class="sub" style="font:400 13px Oswald,'Arial Narrow',system-ui,sans-serif;text-transform:none">${gbp(bt)}</span></h2><button class="p" data-a="newBill" data-id="po:${esc(pid)}">Add bill</button></div>${bs.length?`${Math.abs(bt-tot)>.005?`<p class="pill ${bt>tot?'r':'w'}" style="margin:0 0 8px">Billed ${gbp(bt)} vs PO ${gbp(tot)}</p>`:''}${billRows(bs,false)}`:'<p class="sub">No bills yet.</p>'}`;
+  return `<div class="sec"><h2 style="margin:0">Bills against this PO <span class="sub" style="font:400 13px Inter,system-ui,sans-serif;text-transform:none">${gbp(bt)}</span></h2><button class="p" data-a="newBill" data-id="po:${esc(pid)}">Add bill</button></div>${bs.length?`${Math.abs(bt-tot)>.005?`<p class="pill ${bt>tot?'r':'w'}" style="margin:0 0 8px">Billed ${gbp(bt)} vs PO ${gbp(tot)}</p>`:''}${billRows(bs,false)}`:'<p class="sub">No bills yet.</p>'}`;
 }
 function billBlock(jid,bs){
-  return `<div class="sec"><h2 style="margin:0">Bills received <span class="sub" style="font:400 13px Oswald,'Arial Narrow',system-ui,sans-serif;text-transform:none">${gbp(sum(bs,b=>b.net))}</span></h2><button class="p" data-a="newBill" data-id="${esc(jid)}">Add bill</button></div>${bs.length?billRows(bs,false):'<p class="sub">No bills yet.</p>'}<div style="height:22px"></div>`;
+  return `<div class="sec"><h2 style="margin:0">Bills received <span class="sub" style="font:400 13px Inter,system-ui,sans-serif;text-transform:none">${gbp(sum(bs,b=>b.net))}</span></h2><button class="p" data-a="newBill" data-id="${esc(jid)}">Add bill</button></div>${bs.length?billRows(bs,false):'<p class="sub">No bills yet.</p>'}<div style="height:22px"></div>`;
 }
 function vBills(){
   let bs=L('bills');
@@ -1170,7 +1170,7 @@ function poRows(ps){
 }
 function poBlock(link,ps,blurb){
   const key=link.jobId?'j:'+link.jobId:'q:'+link.quoteId;
-  return `<div class="sec"><h2 style="margin:0">Purchase orders <span class="sub" style="font:400 13px Oswald,'Arial Narrow',system-ui,sans-serif;text-transform:none">${gbp(sum(ps,poTot))}</span></h2><button class="p" data-a="newPO" data-id="${esc(key)}">Raise PO</button></div>
+  return `<div class="sec"><h2 style="margin:0">Purchase orders <span class="sub" style="font:400 13px Inter,system-ui,sans-serif;text-transform:none">${gbp(sum(ps,poTot))}</span></h2><button class="p" data-a="newPO" data-id="${esc(key)}">Raise PO</button></div>
   ${blurb?`<p style="margin-top:0">${blurb}</p>`:''}${ps.length?poRows(ps):'<p class="sub">No purchase orders yet.</p>'}<div style="height:22px"></div>`;
 }
 function vPOs(){
@@ -1236,7 +1236,7 @@ function poForm(id,pre){
    <button type="button" id="po_add">+ Add item</button>
    <div class="fg" style="margin-top:14px"><label class="full">Notes for supplier<textarea id="po_n" style="min-height:60px">${esc(o.notes)}</textarea></label></div>
    <div class="tot" id="po_tot"></div>
-   <h3 style="margin:22px 0 8px;font-size:14px">Receipts &amp; supplier invoices <span class="sub" style="font:400 13px Oswald,'Arial Narrow',system-ui,sans-serif;text-transform:none">optional</span></h3>
+   <h3 style="margin:22px 0 8px;font-size:14px">Receipts &amp; supplier invoices <span class="sub" style="font:400 13px Inter,system-ui,sans-serif;text-transform:none">optional</span></h3>
    ${id?`<div class="attbox" data-key="p:${esc(id)}"><p class="sub">Loading…</p></div>`:''}${pickHTML('po_att')}
    <div class="prog" hidden id="po_p"><i></i></div><div class="err" id="ferr"></div>
    <div class="acts">${id?'<button type="button" class="d sp" id="po_del">Delete</button>':''}<button type="button" data-a="close">Cancel</button><button class="p" type="submit">Save PO</button></div></form>`,true);

@@ -512,7 +512,12 @@ const nextVisit=j=>L('visits').filter(v=>v.jobId===j.id&&v.date>=today()).sort((
 /* ---------- directions ---------- */
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const PC_RE=/[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}/i;
-function siteAddr(j,c){const s=(j?.site||'').trim(),a=(c?.address||'').trim();return PC_RE.test(s)||!a?s:a}
+const STREET_RE=/(^\d+[a-z]?\s+\w)|\b(road|rd|street|st|lane|ln|way|avenue|ave|close|drive|dr|grove|court|ct|place|pl|crescent|park|gardens|terrace|walk|row|square|hill|mews|green|view|rise|parade|wharf|yard)\b/i;
+function siteAddr(j,c){const s=(j?.site||'').trim(),a=(c?.address||'').trim();
+  if(!s)return a;if(PC_RE.test(s)||!a)return s;
+  if(!STREET_RE.test(s))return a;                       // "Block B", "Ground floor…" → the customer's address
+  const parts=a.split(',').map(x=>x.replace(PC_RE,'').trim()).filter(Boolean),town=parts[parts.length-1]||'';
+  return town&&!s.toLowerCase().includes(town.toLowerCase())?s+', '+town:s}
 const mapsUrl=q=>(q=encodeURIComponent(q),isIOS?`https://maps.apple.com/?daddr=${q}`:`https://www.google.com/maps/dir/?api=1&destination=${q}`);
 const NAV_SVG='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M21.7 11.3 12.7 2.3a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5z"/></svg>';
 const dirLink=(j,c)=>{const q=siteAddr(j,c);return q?`<a class="dir" href="${esc(mapsUrl(q))}" target="_blank" rel="noopener">${NAV_SVG}<span>Directions</span></a>`:''};

@@ -64,6 +64,7 @@ main{max-width:1240px;margin:auto;padding:24px 16px 24px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:0;margin-bottom:20px;background:var(--card);border:1px solid var(--line)}
 .kpis>.kpi{border:0;border-right:1px solid var(--line)}.kpis>.kpi:last-child{border-right:0}
 .kpi span{color:var(--mut);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.mic{display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:38px;padding:6px 12px;font-size:12px}.mic.on{background:var(--bad);border-color:var(--bad);color:#fff}
 .kpi b{display:block;font:700 30px/1.15 var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin:6px 0 2px}.kpi em{font-style:normal;font-size:13px;color:var(--mut)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:20px}
 .card h2{font-size:17px;margin-bottom:12px;letter-spacing:.01em}
@@ -612,7 +613,30 @@ function vSet(){
 /* ---------- modal & forms ---------- */
 let mClose=null;
 function openModal(html,wide){$('#modal').innerHTML=`<div class="ov"><div class="dlg ${wide?'wide':''}" role="dialog" aria-modal="true">${html}</div></div>`;setTimeout(()=>$('#modal input,#modal select,#modal textarea')?.focus(),30)}
-function closeModal(){$('#modal').innerHTML='';mClose=null}
+/* ---------- speak instead of type (any notes box) ---------- */
+const SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;
+const MIC_SVG='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1a7 7 0 0 0 6-6.9z"/></svg>';
+let micRec=null,micBtn=null;
+function stopMic(){try{micRec&&micRec.stop()}catch(e){}}
+function addMic(ta){
+  if(!SpeechRec||ta.dataset.mic||ta.readOnly||ta.disabled)return;ta.dataset.mic=1;
+  const b=document.createElement('button');b.type='button';b.className='mic';b.innerHTML=MIC_SVG+'<span>Speak</span>';
+  b.setAttribute('aria-label','Speak instead of typing');ta.insertAdjacentElement('afterend',b);
+  b.addEventListener('click',()=>{
+    if(micBtn===b){stopMic();return}
+    stopMic();
+    const r=new SpeechRec();r.lang='en-GB';r.continuous=true;r.interimResults=true;
+    const base=ta.value.replace(/\s+$/,'');let done='';
+    micRec=r;micBtn=b;b.classList.add('on');b.lastChild.textContent='Listening… tap to stop';
+    r.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)done+=(done?' ':'')+t.trim();else interim+=t}
+      const said=(done+(interim?' '+interim:'')).trim();ta.value=base+(base&&said?(/[.!?]$/.test(base)?' ':'. '):'')+(said?said.charAt(0).toUpperCase()+said.slice(1):'');ta.dispatchEvent(new Event('input',{bubbles:true}))};
+    r.onerror=e=>{if(/not-allowed/.test(e.error))setTimeout(()=>{b.lastChild.textContent='Microphone blocked – allow it in your browser settings'},50)};
+    r.onend=()=>{if(micRec===r){micRec=null;micBtn=null}b.classList.remove('on');b.lastChild.textContent='Speak';const v=ta.value.trim();if(v&&!/[.!?]$/.test(v)){ta.value=v+'.';ta.dispatchEvent(new Event('input',{bubbles:true}))}};
+    try{r.start()}catch(e){r.onend()}
+  });
+}
+new MutationObserver(()=>document.querySelectorAll('textarea:not([data-mic])').forEach(addMic)).observe(document.body,{childList:true,subtree:true});
+function closeModal(){stopMic();$('#modal').innerHTML='';mClose=null}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML)closeModal()});
 $('#modal').addEventListener('click',e=>{if(e.target.classList.contains('ov'))closeModal()});
 

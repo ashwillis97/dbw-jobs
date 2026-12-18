@@ -334,7 +334,7 @@ const invSt=i=>i.status!=='Paid'&&i.status!=='Draft'&&invDue(i)<today()?'Overdue
 function drawMe(){const b=$('#meBtn');if(!b)return;b.hidden=!prof;b.textContent=prof?((prof.name||prof.email||'Account').split(' ')[0]):''}
 /* ---------- nav ---------- */
 const IC={
- dashboard:'<path d="M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-18v6h8V3z"/>',
+ dashboard:'<g transform="translate(2.5 1.2) scale(.19)"><path d="M47.7 0 0 47.7v17L47.7 17zM52.3 0 100 47.7v17L52.3 17zM47.7 25.5 0 73.2v17l47.7-47.7zM52.3 25.5 100 73.2v17L52.3 42.5zM47.7 51 0 98.7v17L47.7 68zM52.3 51 100 98.7v17L52.3 68z"/></g>',
  jobs:'<path d="M10 4V2h4v2h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm-5 6v8h14v-8z"/>',
  schedule:'<path d="M7 2v2H4a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3V2h-2v2H9V2zM5 9h14v10H5z"/>',
  timesheets:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v5.4l3.6 2.1-1 1.7L11 13.5V7z"/>',
@@ -392,7 +392,7 @@ function renderBody(){const b=$('#body');if(!b)return;
   if(!prof){b.innerHTML='';return}
   if(detail){if(detail.t==='sheet'){if(b.dataset.sheet!==detail.id){b.dataset.sheet=detail.id;vSheet(detail.id,b)}return}
     if(detail.t==='podoc'){b.innerHTML=vPODoc(detail.id);b.querySelectorAll('.attbox').forEach(fillAtt);return}
-    const f=office?{job:vJob,quote:vQuote,po:vPO}[detail.t]:vJobEng;b.innerHTML=f(detail.id);const g=$('#jph');if(g)fillPhotos(g,g.dataset.job,null,true);b.querySelectorAll('.attbox').forEach(fillAtt);const hb=$('#hist');if(hb&&office)fillHist(hb);const tb=b.querySelector('.tabs .on');if(tb){const s=tb.parentElement;s.scrollLeft=tb.offsetLeft-s.clientWidth/2+tb.clientWidth/2}return}
+    const f=office?{job:vJob,quote:vQuote,po:vPO}[detail.t]:vJobEng;b.innerHTML=f(detail.id);const g=$('#jph');if(g)fillPhotos(g,g.dataset.job,null,true);b.querySelectorAll('.attbox').forEach(fillAtt);const hb=$('#hist');if(hb)fillHist(hb);const tb=b.querySelector('.tabs .on');if(tb){const s=tb.parentElement;s.scrollLeft=tb.offsetLeft-s.clientWidth/2+tb.clientWidth/2}return}
   if(!office){b.innerHTML={dashboard:vDashEng,jobs:vJobsEng,schedule:vSched,timesheets:vTime}[view]();return}
   b.innerHTML={dashboard:vDash,jobs:vJobs,quotes:vQuotes,schedule:vSched,timesheets:vTime,invoices:vInv,pos:vPOs,customers:vCust,settings:vSet}[view]();
 }
@@ -482,7 +482,7 @@ function labBy(f){
   return `<h2 style="margin-bottom:10px">By engineer</h2><div class="scroll" style="margin-bottom:22px"><table><thead><tr><th>Engineer</th><th class="n">Hours</th><th class="n">Cost</th><th class="n">Share</th></tr></thead><tbody>${ks.sort((a,b)=>g[b].c-g[a].c).map(k=>`<tr><td>${esc(eng(k).name)}</td><td class="n">${g[k].h.toFixed(2)}</td><td class="n">${gbp(g[k].c)}</td><td class="n">${pct(g[k].c/f.labour)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function sec(title,act,rows,heads,cells,col,extra){
-  return `<div class="sec"><h2 style="margin:0">${title}${extra?` <span class="sub" style="font:400 13px Oswald,"Arial Narrow",system-ui,sans-serif;text-transform:none">${extra}</span>`:''}</h2><button class="p" data-a="${act}" data-id="${esc(detail.id)}">Add</button></div>
+  return `<div class="sec"><h2 style="margin:0">${title}${extra?` <span class="sub" style="font:400 13px Oswald,'Arial Narrow',system-ui,sans-serif;text-transform:none">${extra}</span>`:''}</h2><button class="p" data-a="${act}" data-id="${esc(detail.id)}">Add</button></div>
   ${rows.length?`<div class="scroll"><table class="stack"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map(r=>`<tr>${cells(r).map(c=>`<td>${c}</td>`).join('')}<td class="n"><button data-a="edit-${col}" data-id="${esc(r.id)}">Edit</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">Nothing added yet.</p>'}`;
 }
 
@@ -530,7 +530,8 @@ function vJobEng(id){
   <div class="card" style="margin-top:20px"><h2>Documents</h2><div class="attbox" data-key="j:${esc(id)}"><p class="sub">Loading…</p></div></div>
   <div class="card" style="margin-top:20px"><h2>Visits</h2>${vs.length?`<table><tbody>${vs.map(v=>`<tr><td>${fd(v.date)}<div class="sub">${esc(v.start||'')}${v.end?'–'+esc(v.end):''}</div></td><td>${esc(eng(v.engineerId).name)}${v.engineerId===me?' <span class="sub">(you)</span>':''}${v.notes?`<div class="sub">${esc(v.notes)}</div>`:''}${v.report?`<div class="vrep">${esc(v.report)}</div>`:''}</td><td class="n">${v.engineerId===me?`<button data-a="vreport" data-id="${esc(v.id)}">${v.report?'Edit notes':'Notes &amp; photos'}</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">No visits booked for you on this job.</p>'}</div>
   <div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">Photos</h2><button data-a="jphotos" data-id="${esc(id)}">Add photos</button></div><div id="jph" data-job="${esc(id)}"><p class="sub">Loading photos…</p></div></div>
-  <div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">My time on this job <span class="sub" style="font:400 13px Oswald,"Arial Narrow",system-ui,sans-serif;text-transform:none">${sum(ts,t=>t.hours).toFixed(2)} hrs</span></h2></div>${ts.length?`<table><tbody>${ts.map(t=>`<tr><td>${fd(t.date)}<div class="sub">${esc(t.notes)}</div></td><td class="n">${(+t.hours).toFixed(2)} hrs</td><td class="n"><button data-a="edit-timesheets" data-id="${esc(t.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`:'<p class="sub">No time logged yet.</p>'}</div>`;
+  <div class="card" style="margin-top:20px"><div class="sec"><h2 style="margin:0">My time on this job <span class="sub" style="font:400 13px Oswald,'Arial Narrow',system-ui,sans-serif;text-transform:none">${sum(ts,t=>t.hours).toFixed(2)} hrs</span></h2></div>${ts.length?`<table><tbody>${ts.map(t=>`<tr><td>${fd(t.date)}<div class="sub">${esc(t.notes)}</div></td><td class="n">${(+t.hours).toFixed(2)} hrs</td><td class="n"><button data-a="edit-timesheets" data-id="${esc(t.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`:'<p class="sub">No time logged yet.</p>'}</div>
+  <div class="card" style="margin-top:20px"><h2 style="margin-bottom:12px">Job history</h2>${histBox(id,null)}</div>`;
 }
 
 /* quotes */
@@ -923,7 +924,7 @@ const histBox=(jobId,quoteId)=>`<div class="tlf">${[['all','All'],['mobile','Eng
 async function fillHist(el){
   const jid=el.dataset.job,qid=el.dataset.quote,ors=[];
   if(jid)ors.push('job_id.eq.'+jid);if(qid)ors.push('quote_id.eq.'+qid);if(!ors.length)return;
-  const r=await sb.from('activity').select('*').or(ors.join(',')).order('created_at',{ascending:false}).limit(500);
+  const r=office?await sb.from('activity').select('*').or(ors.join(',')).order('created_at',{ascending:false}).limit(500):await sb.rpc('engineer_job_history',{p_job:jid});
   if(!el.isConnected)return;
   if(r.error){el.innerHTML=`<p class="err">${esc(friendly(r.error))}</p>`;return}
   const rows=r.data.filter(a=>tlFilter==='all'||a.source===tlFilter||(tlFilter==='office'&&a.source==='system'));
@@ -940,10 +941,10 @@ function billRows(bs,showJob=true){
   return `<div class="scroll"><table class="stack"><thead><tr><th>From</th><th>Their ref</th>${showJob?'<th>Job</th>':''}<th>Date</th><th>Due</th><th>Status</th><th class="n">Net</th><th class="n">Total</th></tr></thead><tbody>${bs.sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(b=>{const j=S.jobs[b.jobId],o=S.pos[b.poId];return `<tr class="go" data-a="editBill" data-id="${esc(b.id)}"><td><b>${esc(b.supplier)}</b><div class="sub">${esc(b.kind)}${o?' · '+esc(o.no):''}</div></td><td>${esc(b.supplierRef||'–')}</td>${showJob?`<td>${j?esc(j.no+' · '+j.title):'<span class="sub">Not linked</span>'}</td>`:''}<td>${fd(b.date)}</td><td>${fd(billDue(b))}</td><td>${pill(billSt(b))}</td><td class="n">${gbp(b.net)}</td><td class="n">${gbp(b.net*(1+b.vat/100))}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 function billBlockPO(pid,bs,bt,tot){
-  return `<div class="sec"><h2 style="margin:0">Bills against this PO <span class="sub" style="font:400 13px Oswald,"Arial Narrow",system-ui,sans-serif;text-transform:none">${gbp(bt)}</span></h2><button class="p" data-a="newBill" data-id="po:${esc(pid)}">Add bill</button></div>${bs.length?`${Math.abs(bt-tot)>.005?`<p class="pill ${bt>tot?'r':'w'}" style="margin:0 0 8px">Billed ${gbp(bt)} vs PO ${gbp(tot)}</p>`:''}${billRows(bs,false)}`:'<p class="sub">No bills yet.</p>'}`;
+  return `<div class="sec"><h2 style="margin:0">Bills against this PO <span class="sub" style="font:400 13px Oswald,'Arial Narrow',system-ui,sans-serif;text-transform:none">${gbp(bt)}</span></h2><button class="p" data-a="newBill" data-id="po:${esc(pid)}">Add bill</button></div>${bs.length?`${Math.abs(bt-tot)>.005?`<p class="pill ${bt>tot?'r':'w'}" style="margin:0 0 8px">Billed ${gbp(bt)} vs PO ${gbp(tot)}</p>`:''}${billRows(bs,false)}`:'<p class="sub">No bills yet.</p>'}`;
 }
 function billBlock(jid,bs){
-  return `<div class="sec"><h2 style="margin:0">Bills received <span class="sub" style="font:400 13px Oswald,"Arial Narrow",system-ui,sans-serif;text-transform:none">${gbp(sum(bs,b=>b.net))}</span></h2><button class="p" data-a="newBill" data-id="${esc(jid)}">Add bill</button></div>${bs.length?billRows(bs,false):'<p class="sub">No bills yet.</p>'}<div style="height:22px"></div>`;
+  return `<div class="sec"><h2 style="margin:0">Bills received <span class="sub" style="font:400 13px Oswald,'Arial Narrow',system-ui,sans-serif;text-transform:none">${gbp(sum(bs,b=>b.net))}</span></h2><button class="p" data-a="newBill" data-id="${esc(jid)}">Add bill</button></div>${bs.length?billRows(bs,false):'<p class="sub">No bills yet.</p>'}<div style="height:22px"></div>`;
 }
 function vBills(){
   let bs=L('bills');
@@ -1000,7 +1001,7 @@ function poRows(ps){
 }
 function poBlock(link,ps,blurb){
   const key=link.jobId?'j:'+link.jobId:'q:'+link.quoteId;
-  return `<div class="sec"><h2 style="margin:0">Purchase orders <span class="sub" style="font:400 13px Oswald,"Arial Narrow",system-ui,sans-serif;text-transform:none">${gbp(sum(ps,poTot))}</span></h2><button class="p" data-a="newPO" data-id="${esc(key)}">Raise PO</button></div>
+  return `<div class="sec"><h2 style="margin:0">Purchase orders <span class="sub" style="font:400 13px Oswald,'Arial Narrow',system-ui,sans-serif;text-transform:none">${gbp(sum(ps,poTot))}</span></h2><button class="p" data-a="newPO" data-id="${esc(key)}">Raise PO</button></div>
   ${blurb?`<p style="margin-top:0">${blurb}</p>`:''}${ps.length?poRows(ps):'<p class="sub">No purchase orders yet.</p>'}<div style="height:22px"></div>`;
 }
 function vPOs(){
@@ -1066,7 +1067,7 @@ function poForm(id,pre){
    <button type="button" id="po_add">+ Add item</button>
    <div class="fg" style="margin-top:14px"><label class="full">Notes for supplier<textarea id="po_n" style="min-height:60px">${esc(o.notes)}</textarea></label></div>
    <div class="tot" id="po_tot"></div>
-   <h3 style="margin:22px 0 8px;font-size:14px">Receipts &amp; supplier invoices <span class="sub" style="font:400 13px Oswald,"Arial Narrow",system-ui,sans-serif;text-transform:none">optional</span></h3>
+   <h3 style="margin:22px 0 8px;font-size:14px">Receipts &amp; supplier invoices <span class="sub" style="font:400 13px Oswald,'Arial Narrow',system-ui,sans-serif;text-transform:none">optional</span></h3>
    ${id?`<div class="attbox" data-key="p:${esc(id)}"><p class="sub">Loading…</p></div>`:''}${pickHTML('po_att')}
    <div class="prog" hidden id="po_p"><i></i></div><div class="err" id="ferr"></div>
    <div class="acts">${id?'<button type="button" class="d sp" id="po_del">Delete</button>':''}<button type="button" data-a="close">Cancel</button><button class="p" type="submit">Save PO</button></div></form>`,true);

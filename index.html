@@ -38,7 +38,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{bo
 .tabs button{border-radius:var(--rs) var(--rs) 0 0}
 .lbtns{display:flex;gap:8px;justify-content:flex-end}
 .stack td.lbtd{padding-inline-start:0;padding-top:10px}.stack td.lbtd::before{display:none}
-.stack .lbtns{display:grid;grid-template-columns:repeat(3,1fr)}.stack .lbtns button{padding-inline:6px}
+.stack .lbtns{display:grid;grid-template-columns:repeat(2,1fr)}.stack .lbtns button{padding-inline:6px}
 </style></head><body>
 
 <style>
@@ -752,7 +752,7 @@ function vCust(){
 function vSet(){
   const c=cfg(),es=L('engineers').sort((a,b)=>a.name.localeCompare(b.name)),ps=L('profiles').sort((a,b)=>(a.role+a.name).localeCompare(b.role+b.name));
   return `<div class="card" style="margin-bottom:20px"><div class="sec"><h2 style="margin:0">Logins</h2><button class="p" data-a="newLogin">Add login</button></div>
-   ${ps.length?`<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Email</th><th>Access</th><th>Engineer</th><th></th></tr></thead><tbody>${ps.map(p=>`<tr><td>${esc(p.name||'—')}${p.id===user?.id?' <span class="sub">(you)</span>':''}</td><td>${esc(p.email)}</td><td>${pill(p.role==='office'?'Office':'Engineer')}</td><td>${p.engineerId?esc(eng(p.engineerId).name):'–'}</td><td class="n lbtd"><div class="lbtns"><button data-a="mailLogin" data-id="${esc(p.id)}">Reset link</button><button data-a="pwLogin" data-id="${esc(p.id)}">Password</button>${p.id===user?.id?'':`<button class="d" data-a="rmLogin" data-id="${esc(p.id)}">Remove</button>`}</div></td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">No logins yet.</p>'}</div>
+   ${ps.length?`<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Email</th><th>Access</th><th>Engineer</th><th></th></tr></thead><tbody>${ps.map(p=>`<tr><td>${esc(p.name||'—')}${p.id===user?.id?' <span class="sub">(you)</span>':''}</td><td>${esc(p.email)}</td><td>${pill(p.role==='office'?'Office':'Engineer')}</td><td>${p.engineerId?esc(eng(p.engineerId).name):'–'}</td><td class="n lbtd"><div class="lbtns"><button data-a="emLogin" data-id="${esc(p.id)}">Email</button><button data-a="mailLogin" data-id="${esc(p.id)}">Reset link</button><button data-a="pwLogin" data-id="${esc(p.id)}">Password</button>${p.id===user?.id?'':`<button class="d" data-a="rmLogin" data-id="${esc(p.id)}">Remove</button>`}</div></td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">No logins yet.</p>'}</div>
   <div class="grid2"><div class="card"><div class="sec"><h2 style="margin:0">Engineers</h2><button class="p" data-a="newEng">Add</button></div>
    ${es.length?`<table><thead><tr><th>Name</th><th class="n">Cost / hr</th><th class="n">Charge / hr</th><th></th></tr></thead><tbody>${es.map(e=>`<tr><td>${esc(e.name)}<div class="sub">${esc(e.role)}</div></td><td class="n">${gbp(e.rate)}</td><td class="n">${gbp(e.charge)}</td><td class="n"><button data-a="edit-engineers" data-id="${esc(e.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`:'<p class="sub">No engineers yet.</p>'}</div>
   <div class="card"><div class="sec"><h2 style="margin:0">Company & defaults</h2><button data-a="editCfg">Edit</button></div><table><tbody>
@@ -1346,6 +1346,7 @@ function loginForm(){
   form('Add login',[{k:'name',l:'Name',req:1},{k:'email',l:'Email',t:'email',req:1},{k:'password',l:'Temporary password (optional)',h:'Leave blank and we’ll email them a link to choose their own password.'},{k:'role',l:'Access',t:'select',o:[['engineer','Engineer'],['office','Office']]},{k:'engineerId',l:'Linked engineer',t:'select',o:[['','None'],...engList()],h:'Engineer logins only'}],{role:'engineer'},
    async v=>{const r=await callUsers(Object.assign({action:'create',redirectTo:location.origin},v));if(r?.invited)setTimeout(()=>note(`Welcome email sent to ${v.email}. They click the link in it to choose a password.`),50);return r});
 }
+function emForm(id){const p=S.profiles[id];form('Change email · '+(p.name||p.email),[{k:'email',l:'New email address',t:'email',req:1,h:'They sign in with this straight away. Their password stays the same.'}],{email:p.email},v=>callUsers({action:'email',userId:id,email:v.email}))}
 function pwForm(id){const p=S.profiles[id];form('Set password · '+(p.name||p.email),[{k:'password',l:'New password',req:1,h:'At least 8 characters.'}],{},v=>callUsers({action:'password',userId:id,password:v.password}))}
 async function resetLogin(id,el){const p=S.profiles[id];el.disabled=true;try{await callUsers({action:'reset',userId:id,redirectTo:location.origin});note(`Email sent to ${p.email} with a link to set their password.`)}catch(x){note(x.message)}el.disabled=false}
 function rmForm(id){const p=S.profiles[id];openModal(`<h2>Remove login</h2><p>Remove ${esc(p.name||p.email)}’s login? Their jobs, visits and timesheets stay.</p><div class="err" id="ferr"></div><div class="acts"><button data-a="close">Cancel</button><button class="d" id="rmGo">Remove login</button></div>`);
@@ -1354,6 +1355,13 @@ function accountMenu(){
   openModal(`<h2>${esc(prof.name||'My account')}</h2><p class="sub">${esc(prof.email||user.email)} · ${office?'Office':'Engineer'} access</p>
   <form id="pwf"><div class="fg"><label class="full">New password<input id="np" type="password" autocomplete="new-password" minlength="8"></label></div><div class="err" id="ferr"></div>
   <div class="acts"><button type="button" class="sp d" data-a="signout">Sign out</button><button type="button" data-a="close">Close</button><button class="p" type="submit">Change password</button></div></form>`);
+  $('#pwf').insertAdjacentHTML('beforebegin',`<form id="emf" style="margin:4px 0 22px;padding-bottom:18px;border-bottom:1px solid var(--line)"><div class="fg"><label class="full">New email address<input id="ne" type="email" autocomplete="email" placeholder="${esc(prof.email||user.email)}"></label></div><div class="err" id="eerr"></div><div class="acts"><button class="p" type="submit">Change email</button></div></form>`);
+  $('#emf').addEventListener('submit',async e=>{e.preventDefault();const v=$('#ne').value.trim().toLowerCase(),er=$('#eerr');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){er.textContent='Enter a valid email address.';return}
+    if(v===(user.email||'').toLowerCase()){er.textContent='That’s already your email.';return}
+    const b=e.submitter;b.disabled=true;const r=await sb.auth.updateUser({email:v},{emailRedirectTo:location.origin});b.disabled=false;
+    if(r.error){er.textContent=/already/i.test(r.error.message)?'Another login already uses that email.':friendly(r.error);return}
+    er.textContent='';$('#emf').innerHTML=`<p style="margin:0;line-height:1.5">We’ve sent a confirmation link to <b>${esc(v)}</b>${r.data?.user?.email===user.email?' (and to your current address)':''}. Click it to finish the change. Until then, keep signing in with your current email.</p>`});
   $('#pwf').addEventListener('submit',async e=>{e.preventDefault();const p=$('#np').value;if(p.length<8){$('#ferr').textContent='Use at least 8 characters.';return}
     const r=await sb.auth.updateUser({password:p});if(r.error){$('#ferr').textContent=friendly(r.error);return}$('#ferr').textContent='';$('#ferr').insertAdjacentHTML('afterend','<p class="ok" style="color:var(--good);font-weight:600">Password changed.</p>');$('#np').value=''});
 }
@@ -1485,7 +1493,7 @@ document.addEventListener('click',async e=>{
    delPhoto:async()=>{el.disabled=true;try{await delPhoto(id)}catch(x){note(x.message);el.disabled=false;return}el.closest('.ph>div')?.remove()},
    markSent:async()=>{el.disabled=true;const r=await sb.from('signoffs').update({sent_at:new Date().toISOString()}).eq('id',id).select(SO_COLS).single();if(r.error){note(friendly(r.error));el.disabled=false;return}const a=toApp('signoffs',r.data);S.signoffs[a.id]=a;el.textContent='Sent '+fdt(a.sentAt)},
    account:accountMenu, signout:async()=>{closeModal();await sb.auth.signOut()},
-   newLogin:loginForm, pwLogin:()=>pwForm(id), rmLogin:()=>rmForm(id), mailLogin:()=>resetLogin(id,el),
+   newLogin:loginForm, pwLogin:()=>pwForm(id), rmLogin:()=>rmForm(id), mailLogin:()=>resetLogin(id,el), emLogin:()=>emForm(id),
    saveSummary:async()=>{const t=$('#wsum').value.trim(),m=$('#wsum_m');el.disabled=true;let q=false;
      try{if(office){const r=await sb.from('jobs').update({work_summary:t||null}).eq('id',id);if(r.error)throw new Error(friendly(r.error))}
        else q=(await send({k:'rpc',name:'engineer_set_summary',args:{p_job:id,p_text:t},label:'Completion notes'})).queued}

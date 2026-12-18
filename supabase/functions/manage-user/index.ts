@@ -60,6 +60,16 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
 
+    if (action === 'email') { // office changes someone's sign-in email (takes effect straight away)
+      const userId = String(body.userId || '');
+      const email = String(body.email || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'Enter a valid email address.' }, 400);
+      const { error } = await admin.auth.admin.updateUserById(userId, { email, email_confirm: true });
+      if (error) return json({ error: /already/i.test(error.message) ? 'Another login already uses that email.' : error.message }, 400);
+      await admin.from('profiles').update({ email }).eq('user_id', userId);
+      return json({ ok: true });
+    }
+
     if (action === 'password') {
       const userId = String(body.userId || '');
       const password = String(body.password || '');

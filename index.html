@@ -1431,7 +1431,22 @@ async function seed(){
   await save('quotes',null,{...s,title:'Bathroom refurbishment',customerId:c1,site:'Flat 9, Mill Lane',date:T,status:'Sent',markup:30,lines:[{type:'Labour',desc:'Strip out and refit (3 days, 2 men)',qty:48,cost:30},{type:'Materials',desc:'Suite, tiles, sundries',qty:1,cost:1850},{type:'Subcontractor',desc:'Plasterer',qty:1,cost:350}]});
   await save('invoices',null,{...s,jobId:j1,date:addDays(T,-35),status:'Sent',net:2000,vat:20,terms:30,desc:'Stage payment 1 – deposit'});
 }
-async function unseed(){for(const c of ['bills','pos','invoices','costs','timesheets','visits','jobs','quotes','customers','engineers'])for(const x of L(c))if(x.sample)await del(c,x.id)}
+async function unseed(){
+  const sj=new Set(L('jobs').filter(j=>j.sample).map(j=>j.id)),sq=new Set(L('quotes').filter(q=>q.sample).map(q=>q.id));
+  let done=0;const kept=[],failed=[];
+  const go=async(c,x,label)=>{try{await del(c,x.id);done++}catch(e){failed.push(`${label}: ${e.message}`)}};
+  // anything hanging off a sample job or quote goes with it
+  for(const c of ['bills','pos','invoices','costs','timesheets','visits'])for(const x of L(c))if(x.sample||sj.has(x.jobId)||(c==='pos'&&sq.has(x.quoteId)))await go(c,x,c);
+  for(const x of L('jobs'))if(x.sample)await go('jobs',x,x.no||'job');
+  for(const x of L('quotes'))if(x.sample)await go('quotes',x,x.no||'quote');
+  // sample customers and engineers stay if real work still uses them
+  for(const x of L('customers'))if(x.sample){if(L('jobs').some(j=>j.customerId===x.id)||L('quotes').some(q=>q.customerId===x.id))kept.push(x.name);else await go('customers',x,x.name)}
+  for(const x of L('engineers'))if(x.sample){if(L('jobs').some(j=>(j.team||[]).includes(x.id))||L('visits').some(v=>v.engineerId===x.id)||L('profiles').some(p=>p.engineerId===x.id))kept.push(x.name);else await go('engineers',x,x.name)}
+  refresh();
+  note([done?`Removed ${done} sample item${done===1?'':'s'}.`:'There was no sample data left to remove.',
+    kept.length?`Kept ${[...new Set(kept)].join(', ')}, because your own jobs, quotes or logins still use ${kept.length===1?'it':'them'}. Change those to a real customer or engineer, then try again, or rename and keep them.`:'',
+    failed.length?`Couldn’t remove: ${failed.slice(0,3).join('; ')}`:''].filter(Boolean).join(' '));
+}
 function note(t){openModal(`<p style="margin-top:0">${esc(t)}</p><div class="acts"><button class="p" data-a="close">OK</button></div>`)}
 
 /* ---------- actions ---------- */
@@ -1486,7 +1501,7 @@ document.addEventListener('click',async e=>{
    viewInv:()=>viewInv(id),
    markPaid:async()=>{const i=S.invoices[id];await save('invoices',id,Object.assign(strip(i),{status:'Paid',paidDate:today()}));closeModal()},
    seed:async()=>{el.disabled=true;el.textContent='Loading…';try{await seed();location.hash='dashboard';route()}catch(x){note(x.message)}},
-   unseed:async()=>{el.disabled=true;await unseed();el.disabled=false}
+   unseed:async()=>{el.disabled=true;el.textContent='Removing…';try{await unseed()}catch(x){note(x.message)}el.disabled=false;el.textContent='Remove sample data'}
   };
   if(map[a])map[a]();
 });

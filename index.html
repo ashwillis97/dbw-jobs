@@ -549,7 +549,7 @@ async function clockIn(jid){
   const now=new Date(),id=crypto.randomUUID();
   const row={id,job_id:jid,engineer_id:me,date:today(),hours:0,clock_in:now.toISOString()};
   const a=Object.assign(toApp('timesheets',row),{rate:0});S.timesheets[id]=a;pendTS[id]=a;savePend();refresh();
-  try{await send({k:'ins',t:'timesheets',row,label:'Clock in'})}catch(x){delete S.timesheets[id];delete pendTS[id];savePend();refresh();note(x.message)}
+  try{const r=await send({k:'ins',t:'timesheets',row,label:'Clock in'});if(!r.queued){delete pendTS[id];savePend()}}catch(x){delete S.timesheets[id];delete pendTS[id];savePend();refresh();note(x.message)}
 }
 function clockOutForm(tid){
   const t=S.timesheets[tid];if(!t)return;const j=S.jobs[t.jobId];const toHM=d=>d.toTimeString().slice(0,5);
@@ -1516,7 +1516,7 @@ async function loadAll(){
   const tables=office?['customers','engineers','quotes','jobs','visits','timesheets','costs','invoices','config','profiles','signoffs','pos','bills']:['visits','timesheets','signoffs'];
   const res=await Promise.all(tables.map(c=>sb.from(tbl(c)).select(c==='signoffs'?SO_COLS:'*')));
   res.forEach((r,i)=>{const c=tables[i];if(r.error)throw r.error;S[c]={};r.data.forEach(row=>{const a=toApp(c,row);S[c][c==='config'?'main':a.id]=a})});
-  if(!office){await loadEngJobs();Object.assign(S.timesheets,pendTS);saveSnap()}
+  if(!office){await loadEngJobs();let n=0;try{n=await OB.count()}catch(e){}if(!n){pendTS={};savePend()}Object.assign(S.timesheets,pendTS);saveSnap()}
 }
 async function loadEngJobs(){
   const [jr,nr]=await Promise.all([sb.rpc('engineer_jobs'),sb.rpc('staff_names')]);

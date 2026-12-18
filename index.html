@@ -65,7 +65,7 @@ main{max-width:1240px;margin:auto;padding:24px 16px 24px}
 .kpis>.kpi{border:0;border-right:1px solid var(--line)}.kpis>.kpi:last-child{border-right:0}
 .kpi span{color:var(--mut);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .mic{display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:38px;padding:6px 12px;font-size:12px}.mic.on{background:var(--bad);border-color:var(--bad);color:#fff}
-#status{position:sticky;top:0;z-index:30}
+#status{position:sticky;top:var(--hh,0px);z-index:4}
 .st{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 16px;font-size:14px;line-height:1.35}.st button{flex:none;min-height:38px;padding:6px 14px;font-size:12px}
 .st.clk{background:var(--gold);color:#17212d}.st.clk button{background:#17212d;border-color:#17212d;color:#fff}
 .st.off{background:#555e69;color:#fff}.st.bad{background:var(--bad);color:#fff}.st.bad button{background:transparent;border-color:#fff;color:#fff}
@@ -601,7 +601,7 @@ function drawStatus(){const s=$('#status');if(!s)return;let x='';
   if(prof&&!office){const t=openClock();if(t){const j=S.jobs[t.jobId];x+=`<div class="st clk"><span><b>Clocked in</b> · ${esc(j?.no||'')} · since ${hm(t.clockIn)} (${since(t.clockIn)})</span><button data-a="clockOut" data-id="${esc(t.id)}">Clock out</button></div>`}}
   if(prof&&(!navigator.onLine||obN))x+=`<div class="st off"><span>${!navigator.onLine?'<b>No signal.</b> ':''}${obN?`${obN} change${obN===1?'':'s'} saved on this phone${navigator.onLine?', uploading as soon as there’s signal…':', will upload when you’re back online.'}`:'Anything you save will upload when you’re back online.'}</span></div>`;
   if(obFailed.length)x+=`<div class="st bad"><span>${obFailed.length===1?'A change':obFailed.length+' changes'} couldn’t be saved. ${esc(obFailed[0])}</span><button data-a="obClear">OK</button></div>`;
-  if(s.innerHTML!==x)s.innerHTML=x}
+  if(s.innerHTML!==x)s.innerHTML=x;const hd=document.querySelector('header');if(hd)document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px')}
 addEventListener('online',()=>{refreshStatus();flush()});addEventListener('offline',refreshStatus);
 setInterval(()=>{drawStatus();flush()},30000);
 const SNAP='oy_snap';

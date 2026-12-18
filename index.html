@@ -619,10 +619,11 @@ const MIC_SVG='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColo
 let micRec=null,micBtn=null;
 function stopMic(){try{micRec&&micRec.stop()}catch(e){}}
 function addMic(ta){
-  if(!SpeechRec||ta.dataset.mic||ta.readOnly||ta.disabled)return;ta.dataset.mic=1;
+  if(ta.dataset.mic||ta.readOnly||ta.disabled)return;ta.dataset.mic=1;
   const b=document.createElement('button');b.type='button';b.className='mic';b.innerHTML=MIC_SVG+'<span>Speak</span>';
   b.setAttribute('aria-label','Speak instead of typing');ta.insertAdjacentElement('afterend',b);
   b.addEventListener('click',()=>{
+    if(!SpeechRec){ta.focus();b.lastChild.textContent='Tap the 🎤 on your keyboard to speak';return}
     if(micBtn===b){stopMic();return}
     stopMic();
     const r=new SpeechRec();r.lang='en-GB';r.continuous=true;r.interimResults=true;

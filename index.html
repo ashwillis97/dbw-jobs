@@ -525,7 +525,7 @@ const dirLink=(j,c)=>{const q=siteAddr(j,c);return q?`<a class="dir" href="${esc
 /* ---------- clock in / out ---------- */
 const openClock=()=>L('timesheets').find(t=>t.engineerId===me&&t.clockIn&&!t.clockOut);
 const hm=iso=>iso?new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
-const since=iso=>{const m=Math.max(0,Math.round((Date.now()-new Date(iso))/60000));return m<60?m+'m':Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};
+const since=iso=>{const m=Math.max(0,Math.floor((Date.now()-new Date(iso))/60000));return m<1?'just now':m<60?m+' min':Math.floor(m/60)+' hr '+(m%60?m%60+' min':'')};
 const hrsTxt=t=>t.clockIn&&!t.clockOut?'<span class="pill w">On site</span>':(+t.hours).toFixed(2);
 let pendTS={};try{pendTS=JSON.parse(localStorage.getItem('oy_pend')||'{}')}catch(e){}
 const savePend=()=>{try{localStorage.setItem('oy_pend',JSON.stringify(pendTS))}catch(e){}};
@@ -556,7 +556,7 @@ function clockOutForm(tid){
 function clockCard(j){
   if(['Complete','Invoiced','Closed'].includes(j.status))return '';
   const o=openClock();
-  if(o&&o.jobId===j.id)return `<div class="card clock on"><div><span class="sub">Clocked in at ${hm(o.clockIn)}</span><big>${since(o.clockIn)} on site</big></div><button class="p" data-a="clockOut" data-id="${esc(o.id)}">Clock out</button></div>`;
+  if(o&&o.jobId===j.id)return `<div class="card clock on"><div><span class="sub">Clocked in at ${hm(o.clockIn)}</span><big>${since(o.clockIn)==='just now'?'Just clocked in':'On site for '+since(o.clockIn)}</big></div><button class="p" data-a="clockOut" data-id="${esc(o.id)}">Clock out</button></div>`;
   if(o)return `<div class="card clock"><div class="sub">You’re clocked in on ${esc(S.jobs[o.jobId]?.no||'another job')}. Clock out there before starting this one.</div><button data-a="clockOut" data-id="${esc(o.id)}">Clock out</button></div>`;
   return `<div class="card clock"><div><big>Arrived on site?</big><span class="sub">Clock in now and your hours are worked out when you clock out.</span></div><button class="p" data-a="clockIn" data-id="${esc(j.id)}">Clock in</button></div>`;
 }
